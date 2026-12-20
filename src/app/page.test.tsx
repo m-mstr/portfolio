@@ -15,10 +15,15 @@ describe("Home page", () => {
     expect(headings[0].textContent).toBe(SITE.name);
   });
 
-  test("shows the positioning line", () => {
+  test("the opening's See projects button lands on a real section", () => {
     render(<Home />);
 
-    expect(screen.getByText(SITE.tagline)).toBeDefined();
+    const href = screen
+      .getByRole("link", { name: "See projects" })
+      .getAttribute("href");
+    const targetId = href?.split("#")[1] ?? "";
+
+    expect(document.getElementById(targetId)).not.toBeNull();
   });
 
   test("has a labelled section for every header link to jump to", () => {
