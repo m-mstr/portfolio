@@ -1,15 +1,27 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
+// Self-hosted fonts: served from this site, never from a font CDN.
+// Where each file came from is recorded in ./fonts/SOURCES.md.
+
+// One variable font file covers every weight from 100 to 900.
+const adwaitaSans = localFont({
+  src: "./fonts/AdwaitaSans-Latin.woff2",
+  weight: "100 900",
+  variable: "--font-adwaita-sans",
+  fallback: ["Inter", "system-ui", "sans-serif"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+const jetbrainsMono = localFont({
+  src: [
+    { path: "./fonts/JetBrainsMono-Regular.woff2", weight: "400" },
+    { path: "./fonts/JetBrainsMono-Bold.woff2", weight: "700" },
+  ],
+  variable: "--font-jetbrains-mono",
+  fallback: ["ui-monospace", "monospace"],
+  // The size-matched fallback is based on Arial, which is not monospace.
+  adjustFontFallback: false,
 });
 
 export const metadata: Metadata = {
@@ -21,7 +33,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${adwaitaSans.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
