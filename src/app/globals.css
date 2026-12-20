@@ -46,6 +46,14 @@
   --font-mono: var(--font-jetbrains-mono);
 }
 
+/*
+ * Keep anchor jumps and keyboard focus clear of the sticky header
+ * (it can wrap to three rows on phones).
+ */
+html {
+  scroll-padding-top: 7rem;
+}
+
 body {
   background: var(--page);
   color: var(--ink);

@@ -17,6 +17,67 @@ test.describe("Home page", () => {
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   });
 
+  test("has a page title with the owner's name", async ({ page }) => {
+    await page.goto("/");
+
+    await expect(page).toHaveTitle(
+      "Matt Mister | Data analyst building toward data and software engineering",
+    );
+  });
+
+  test("lets keyboard users skip straight to the main content", async ({
+    page,
+  }) => {
+    await page.goto("/");
+
+    // The skip link is the first thing Tab reaches.
+    await page.keyboard.press("Tab");
+    const skipLink = page.getByRole("link", { name: "Skip to content" });
+    await expect(skipLink).toBeFocused();
+    await expect(skipLink).toBeVisible();
+
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("main")).toBeFocused();
+  });
+
+  test("jumps to a section from the header menu", async ({ page }) => {
+    // A short window, so Contact starts out of view and a jump is needed.
+    await page.setViewportSize({ width: 1280, height: 500 });
+    await page.goto("/");
+    const heading = page.getByRole("heading", { name: "Contact", level: 2 });
+    await expect(heading).not.toBeInViewport();
+
+    await page
+      .getByRole("navigation", { name: "Main" })
+      .getByRole("link", { name: "Contact" })
+      .click();
+
+    await expect(page).toHaveURL(/#contact$/);
+    await expect(heading).toBeInViewport();
+    // The heading must land below the sticky header, not hidden under it.
+    const headerBox = await page.getByRole("banner").boundingBox();
+    const headingBox = await heading.boundingBox();
+    expect(headingBox!.y).toBeGreaterThanOrEqual(
+      headerBox!.y + headerBox!.height,
+    );
+  });
+
+  test("fits a small phone screen without sideways scrolling", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto("/");
+
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+    const nav = page.getByRole("navigation", { name: "Main" });
+    for (const link of await nav.getByRole("link").all()) {
+      await expect(link).toBeInViewport();
+    }
+  });
+
   test("uses the self-hosted fonts", async ({ page }) => {
     await page.goto("/");
 
