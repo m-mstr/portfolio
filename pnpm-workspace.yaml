@@ -1,0 +1,35 @@
+# Supply-chain settings. Docs: https://pnpm.io/supply-chain-security
+
+# Only install package versions published at least 7 days ago (in minutes).
+minimumReleaseAge: 10080
+
+# Reviewed exceptions, exact versions only. Next.js 16.5.2 (2026-12-15) is a
+# security release fixing 5 high + 3 moderate advisories in 16.5.1; it has
+# signed provenance. Remove these on or after 2026-12-22 (7 days old).
+minimumReleaseAgeExclude:
+  - next@16.5.2
+  - eslint-config-next@16.5.2
+  - "@next/env@16.5.2"
+  - "@next/eslint-plugin-next@16.5.2"
+  - "@next/swc-darwin-arm64@16.5.2"
+  - "@next/swc-darwin-x64@16.5.2"
+  - "@next/swc-linux-arm64-gnu@16.5.2"
+  - "@next/swc-linux-arm64-musl@16.5.2"
+  - "@next/swc-linux-x64-gnu@16.5.2"
+  - "@next/swc-linux-x64-musl@16.5.2"
+  - "@next/swc-win32-arm64-msvc@16.5.2"
+  - "@next/swc-win32-x64-msvc@16.5.2"
+
+# Fail the install if a package's new release is less trusted than earlier ones.
+trustPolicy: no-downgrade
+
+# Reviewed exceptions, one exact version each, with the reason.
+trustPolicyExclude:
+  # Published 2024-11-13 by the long-time maintainer, before the project
+  # adopted provenance; later 7.x releases have it. Not a takeover.
+  - undici-types@6.21.0
+
+# Dependency install scripts run only if approved here (true = allowed).
+allowBuilds:
+  sharp: false
+  unrs-resolver: false
