@@ -108,7 +108,7 @@ jobs:
 
       - name: Run Lighthouse
         # Settings in lighthouserc.json: starts the built site, loads the home
-        # page 3 times, fails if any category's median (middle) score of the 3
+        # page 5 times, fails if any category's median (middle) score of the 5
         # runs is below 95.
         run: pnpm exec lhci autorun
 
