@@ -28,6 +28,12 @@ trustPolicyExclude:
   # Published 2024-11-13 by the long-time maintainer, before the project
   # adopted provenance; later 7.x releases have it. Not a takeover.
   - undici-types@6.21.0
+  # Needed by Lighthouse CI (via puppeteer-core 26.1.0, which has provenance
+  # and pins this exact version). Since 2026-09-30 releases come from Google's
+  # chrome-devtools-npm account without provenance (moved into Chrome's
+  # release process). Reviewed 2026-12-20: google.com maintainer, same repo,
+  # registry-signed, no install scripts. Installed locally, but only run in CI.
+  - chromium-bidi@157.0.8090-0
 
 # Dependency install scripts run only if approved here (true = allowed).
 allowBuilds:

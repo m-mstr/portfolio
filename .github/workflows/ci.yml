@@ -77,3 +77,48 @@ jobs:
           path: test-results/
           if-no-files-found: ignore
           retention-days: 7
+
+  lighthouse:
+    name: Lighthouse
+    # A separate job runs in parallel with the checks above on its own runner.
+    # It uses the runner's preinstalled Google Chrome.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Install Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build the site
+        run: pnpm build
+
+      - name: Run Lighthouse
+        # Settings in lighthouserc.json: starts the built site, loads the home
+        # page 3 times, fails if any category's median (middle) score of the 3
+        # runs is below 95.
+        run: pnpm exec lhci autorun
+
+      - name: Save the Lighthouse reports
+        # Always, so a failing score can be inspected. Download from the run's
+        # Summary page; open the .html files in a browser.
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lighthouse-reports
+          path: .lighthouseci/reports/
+          if-no-files-found: ignore
+          retention-days: 7
