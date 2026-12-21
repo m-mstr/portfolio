@@ -39,9 +39,9 @@ function apply(tile: HTMLElement, { reveal, from }: RevealState) {
   }
   // A shown tile keeps its direction until it hides again.
   if (dataset.reveal === "shown") return;
-  // Already on screen at load: no wipe, or a visible tile would blank out first.
-  if (reveal && !dataset.reveal) {
-    dataset.reveal = reveal;
+  // Not hidden yet, so visible: no direction, or showing it would blank out first.
+  if (!dataset.reveal) {
+    if (reveal) dataset.reveal = reveal;
     return;
   }
   if (from && dataset.revealFrom !== from) {

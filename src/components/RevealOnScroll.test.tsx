@@ -161,6 +161,17 @@ describe("RevealOnScroll", () => {
     expect(tile.dataset.revealFrom).toBeUndefined();
   });
 
+  test("leaves a tile alone that was partly on screen at load", () => {
+    Object.defineProperty(tile, "offsetHeight", { value: 200 });
+    render(<RevealOnScroll />);
+    report(200, 100, -100);
+
+    report(200, 150, -50);
+
+    expect(tile.dataset.reveal).toBe("shown");
+    expect(tile.dataset.revealFrom).toBeUndefined();
+  });
+
   test("takes its direction from where it is when it jumps straight to shown", () => {
     Object.defineProperty(tile, "offsetHeight", { value: 200 });
     render(<RevealOnScroll />);
