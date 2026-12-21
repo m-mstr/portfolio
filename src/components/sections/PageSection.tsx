@@ -9,8 +9,9 @@ export function revealStep(step: 0 | 1): CSSProperties {
   return { "--reveal-step": step } as CSSProperties;
 }
 
-export const CHIP =
-  "rounded-full border border-line px-2.5 py-0.5 font-mono text-xs text-ink";
+const CHIP_SHAPE = "rounded-full border px-2.5 py-0.5 font-mono text-xs";
+export const CHIP = `${CHIP_SHAPE} border-line text-ink`;
+export const HIGHLIGHT_CHIP = `${CHIP_SHAPE} border-highlight bg-highlight text-on-highlight`;
 
 export const LABEL = "font-mono text-xs tracking-widest text-muted uppercase";
 

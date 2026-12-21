@@ -1,5 +1,5 @@
 import { render, screen, within } from "@testing-library/react";
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 
 import type { Job } from "@/content/experience";
 
@@ -67,5 +67,32 @@ describe("ExperienceList", () => {
     render(<ExperienceList jobs={JOBS} />);
 
     expect(screen.getByText("Did the junior work.")).toBeTruthy();
+  });
+
+  test("shows every role and point even when their text repeats", () => {
+    const logError = vi.spyOn(console, "error").mockImplementation(() => {});
+    const role = {
+      title: "Intern",
+      end: "2024-08",
+      points: ["Same point.", "Same point."],
+    };
+    render(
+      <ExperienceList
+        jobs={[
+          {
+            organization: "Company",
+            roles: [
+              { ...role, start: "2025-06" },
+              { ...role, start: "2024-06" },
+            ],
+          },
+        ]}
+      />,
+    );
+
+    expect(screen.getAllByRole("heading", { level: 4 })).toHaveLength(2);
+    expect(screen.getAllByText("Same point.")).toHaveLength(4);
+    expect(logError).not.toHaveBeenCalled();
+    logError.mockRestore();
   });
 });

@@ -29,8 +29,8 @@ export function SkillsGrid({ groups }: SkillsGridProps) {
               {group.name}
             </p>
             <ul aria-labelledby={labelId} className="mt-3 flex flex-wrap gap-2">
-              {group.skills.map((skill) => (
-                <li key={skill} className={CHIP}>
+              {group.skills.map((skill, i) => (
+                <li key={i} className={CHIP}>
                   {skill}
                 </li>
               ))}

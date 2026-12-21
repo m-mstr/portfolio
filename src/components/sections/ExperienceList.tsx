@@ -10,9 +10,9 @@ interface ExperienceListProps {
 export function ExperienceList({ jobs }: ExperienceListProps) {
   return (
     <div className="grid gap-4">
-      {jobs.map((job) => (
+      {jobs.map((job, jobIndex) => (
         <article
-          key={job.organization}
+          key={jobIndex}
           className={`${TILE} grid gap-6 md:grid-cols-[14rem_1fr]`}
         >
           <div className="flex flex-col gap-1">
@@ -27,7 +27,7 @@ export function ExperienceList({ jobs }: ExperienceListProps) {
               const isLast = index === job.roles.length - 1;
               return (
                 <li
-                  key={role.title}
+                  key={`${role.start}-${role.title}`}
                   className={`relative pl-6 ${isLast ? "" : "pb-6"}`}
                 >
                   <span
@@ -45,8 +45,8 @@ export function ExperienceList({ jobs }: ExperienceListProps) {
                     {formatRange(role.start, role.end)}
                   </p>
                   <ul className="mt-2 list-disc space-y-1.5 pl-5 text-muted marker:text-line">
-                    {role.points.map((point) => (
-                      <li key={point}>{point}</li>
+                    {role.points.map((point, i) => (
+                      <li key={i}>{point}</li>
                     ))}
                   </ul>
                 </li>

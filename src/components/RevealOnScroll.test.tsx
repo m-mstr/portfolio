@@ -1,57 +1,74 @@
 import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
-import { RevealOnScroll, revealState } from "./RevealOnScroll";
+import { RevealOnScroll, fillRatio, revealState } from "./RevealOnScroll";
 
 const SCREEN = 1000;
 
 function entry(tileHeight: number, visibleHeight: number, top = SCREEN) {
   return {
     isIntersecting: visibleHeight > 0,
+    intersectionRatio: visibleHeight / tileHeight,
     boundingClientRect: { height: tileHeight, top },
-    intersectionRect: { height: visibleHeight },
-    rootBounds: { height: SCREEN },
+    rootBounds: { top: 0, height: SCREEN },
   } as IntersectionObserverEntry;
 }
 
+describe("fillRatio", () => {
+  test("is 1 for a tile that fits on screen", () => {
+    expect(fillRatio(200, SCREEN)).toBe(1);
+  });
+
+  test("is the share a taller tile can show at once", () => {
+    expect(fillRatio(1250, SCREEN)).toBe(0.8);
+  });
+});
+
 describe("revealState", () => {
   test("hides a tile that is fully off screen, noting which side", () => {
-    expect(revealState(entry(200, 0, SCREEN + 50))).toEqual({
+    expect(revealState(entry(200, 0, SCREEN + 50), 1)).toEqual({
       reveal: "hidden",
       from: "below",
     });
-    expect(revealState(entry(200, 0, -250))).toEqual({
+    expect(revealState(entry(200, 0, -250), 1)).toEqual({
       reveal: "hidden",
       from: "above",
     });
   });
 
   test("notes which edge a partly visible tile is crossing", () => {
-    expect(revealState(entry(200, 150, -50))).toEqual({ from: "above" });
-    expect(revealState(entry(200, 150, SCREEN - 150))).toEqual({
+    expect(revealState(entry(200, 150, -50), 1)).toEqual({ from: "above" });
+    expect(revealState(entry(200, 150, SCREEN - 150), 1)).toEqual({
       from: "below",
     });
   });
 
   test("shows a tile once it is fully on screen", () => {
-    expect(revealState(entry(200, 200, 300))).toEqual({ reveal: "shown" });
+    expect(revealState(entry(200, 200, 300), 1)).toEqual({ reveal: "shown" });
   });
 
   test("shows a tile taller than the screen once it fills the screen", () => {
-    expect(revealState(entry(1500, SCREEN, -100))).toEqual({
+    expect(revealState(entry(1250, 995, -100), 0.8)).toEqual({
       reveal: "shown",
     });
   });
 });
 
 describe("RevealOnScroll", () => {
-  let callback: IntersectionObserverCallback | undefined;
+  const observers: {
+    callback: IntersectionObserverCallback;
+    threshold: number[];
+  }[] = [];
   const disconnect = vi.fn();
   let tile: HTMLElement;
+  let link: HTMLElement;
 
   class FakeIntersectionObserver {
-    constructor(cb: IntersectionObserverCallback) {
-      callback = cb;
+    constructor(
+      callback: IntersectionObserverCallback,
+      options: IntersectionObserverInit,
+    ) {
+      observers.push({ callback, threshold: options.threshold as number[] });
     }
     observe = vi.fn();
     disconnect = disconnect;
@@ -59,18 +76,26 @@ describe("RevealOnScroll", () => {
 
   const report = (tileHeight: number, visibleHeight: number, top = SCREEN) =>
     act(() =>
-      callback!(
-        [{ ...entry(tileHeight, visibleHeight, top), target: tile }],
-        {} as IntersectionObserver,
-      ),
+      observers
+        .at(-1)!
+        .callback(
+          [{ ...entry(tileHeight, visibleHeight, top), target: tile }],
+          {} as IntersectionObserver,
+        ),
     );
 
   beforeEach(() => {
-    callback = undefined;
+    observers.length = 0;
     vi.stubGlobal("IntersectionObserver", FakeIntersectionObserver);
     vi.stubGlobal("matchMedia", () => ({ matches: false }));
-    document.body.innerHTML = `<div class="reveal"></div>`;
+    vi.stubGlobal("innerHeight", SCREEN);
+    document.body.innerHTML = `<div class="reveal"><a href="#x">Link</a></div>`;
     tile = document.querySelector(".reveal")!;
+    link = document.querySelector("a")!;
+    Object.defineProperty(tile, "offsetHeight", {
+      value: 1250,
+      configurable: true,
+    });
   });
 
   afterEach(() => {
@@ -79,7 +104,14 @@ describe("RevealOnScroll", () => {
     document.body.innerHTML = "";
   });
 
+  test("watches each tile up to the share of it the screen can show", () => {
+    render(<RevealOnScroll />);
+
+    expect(observers.at(-1)!.threshold).toEqual([0, 0.79]);
+  });
+
   test("replays the reveal from whichever side the tile scrolls in", () => {
+    Object.defineProperty(tile, "offsetHeight", { value: 200 });
     render(<RevealOnScroll />);
 
     report(200, 0);
@@ -94,8 +126,7 @@ describe("RevealOnScroll", () => {
     });
     report(200, 150, -50);
     expect(tile.dataset.revealFrom).toBe("below");
-    report(200, 0, SCREEN + 50);
-    report(200, 150, -50);
+    report(200, 0, -250);
     expect(tile.dataset).toMatchObject({
       reveal: "hidden",
       revealFrom: "above",
@@ -107,15 +138,26 @@ describe("RevealOnScroll", () => {
     });
   });
 
+  test("shows a hidden tile as soon as keyboard focus moves into it", () => {
+    render(<RevealOnScroll />);
+    report(1250, 0);
+
+    act(() => link.focus());
+
+    expect(tile.dataset.reveal).toBe("shown");
+  });
+
   test("shows every tile again when it goes away", () => {
     const { unmount } = render(<RevealOnScroll />);
-    report(200, 0);
+    report(1250, 0);
 
     unmount();
 
     expect(tile.dataset.reveal).toBeUndefined();
     expect(tile.dataset.revealFrom).toBeUndefined();
     expect(disconnect).toHaveBeenCalled();
+    act(() => link.focus());
+    expect(tile.dataset.reveal).toBeUndefined();
   });
 
   test("does nothing when the system asks for reduced motion", () => {
@@ -123,7 +165,7 @@ describe("RevealOnScroll", () => {
 
     render(<RevealOnScroll />);
 
-    expect(callback).toBeUndefined();
+    expect(observers).toHaveLength(0);
   });
 
   test("does nothing in a browser without IntersectionObserver", () => {

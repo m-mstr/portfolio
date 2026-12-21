@@ -72,20 +72,68 @@ test.describe("Home page", () => {
         window.scrollTo(0, top - window.innerHeight * share);
       }, shareOfScreen);
 
+    // Two frames: the observer has delivered any change by then.
+    const settle = () =>
+      page.evaluate(
+        () =>
+          new Promise((done) =>
+            requestAnimationFrame(() => requestAnimationFrame(done)),
+          ),
+      );
+
     await expect(tile).toHaveAttribute("data-reveal", "hidden");
     await placeTopAt(0.95);
-    await page.waitForTimeout(200);
+    await settle();
     await expect(tile).toHaveAttribute("data-reveal", "hidden");
     await placeTopAt(0.3);
     await expect(tile).toHaveAttribute("data-reveal", "shown");
-    await page.evaluate(() => window.scrollTo(0, 0));
-    await expect(tile).toHaveAttribute("data-reveal", "hidden");
-    await expect(tile).toHaveAttribute("data-reveal-from", "below");
     await placeTopAt(-1);
-    await placeTopAt(-0.1);
+    await expect(tile).toHaveAttribute("data-reveal", "hidden");
     await expect(tile).toHaveAttribute("data-reveal-from", "above");
+    await placeTopAt(-0.1);
+    await settle();
+    await expect(tile).toHaveAttribute("data-reveal", "hidden");
     await placeTopAt(0.3);
     await expect(tile).toHaveAttribute("data-reveal", "shown");
+    await expect(tile).toHaveAttribute("data-reveal-from", "above");
+  });
+
+  test("reveals a tile taller than the screen once it fills the screen", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 375, height: 400 });
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto("/");
+    const tile = page.locator("#experience .reveal").first();
+    expect(
+      await tile.evaluate((element) => (element as HTMLElement).offsetHeight),
+    ).toBeGreaterThan(400);
+    await tile.evaluate((element) => {
+      const top = element.getBoundingClientRect().top + window.scrollY;
+      window.scrollTo(0, top - window.innerHeight * 0.6);
+    });
+
+    // Small wheel steps, like real scrolling, so no jump skips past the plateau.
+    for (let step = 0; step < 70; step++) await page.mouse.wheel(0, 4);
+
+    await expect(tile).toHaveAttribute("data-reveal", "shown");
+  });
+
+  test("never leaves keyboard focus inside a hidden tile", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto("/");
+    const link = page.locator(".reveal a").first();
+
+    for (let tab = 0; tab < 30; tab++) {
+      await page.keyboard.press("Tab");
+      if (await link.evaluate((element) => element === document.activeElement))
+        break;
+    }
+
+    await expect(link).toBeFocused();
+    await expect(
+      link.locator("xpath=ancestor::*[contains(@class,'reveal')][1]"),
+    ).not.toHaveAttribute("data-reveal", "hidden");
   });
 
   test("reveals the last tile at the bottom of the page", async ({ page }) => {

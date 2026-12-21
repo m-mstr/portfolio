@@ -1,6 +1,6 @@
 import type { Project } from "@/content/projects";
 
-import { CHIP, LABEL, TILE, revealStep } from "./PageSection";
+import { CHIP, HIGHLIGHT_CHIP, LABEL, TILE, revealStep } from "./PageSection";
 
 const SPANS = ["md:col-span-3", "md:col-span-2"] as const;
 
@@ -36,29 +36,22 @@ export function ProjectsGrid({ projects }: ProjectsGridProps) {
 
             <div className="flex flex-col gap-4">
               <ul className="list-disc space-y-1.5 pl-5 text-muted marker:text-line">
-                {project.details.map((detail) => (
-                  <li key={detail}>{detail}</li>
+                {project.details.map((detail, i) => (
+                  <li key={i}>{detail}</li>
                 ))}
               </ul>
               <ul aria-label="Tools" className="flex flex-wrap gap-2">
-                {project.stack.map((tool) => (
-                  <li
-                    key={tool}
-                    className={
-                      isFeatured
-                        ? `${CHIP} border-highlight bg-highlight text-on-highlight`
-                        : CHIP
-                    }
-                  >
+                {project.stack.map((tool, i) => (
+                  <li key={i} className={isFeatured ? HIGHLIGHT_CHIP : CHIP}>
                     {tool}
                   </li>
                 ))}
               </ul>
               {project.links.length > 0 && (
                 <p className="flex flex-wrap gap-x-5 gap-y-1">
-                  {project.links.map((link) => (
+                  {project.links.map((link, i) => (
                     <a
-                      key={link.href}
+                      key={i}
                       href={link.href}
                       className="rounded-sm font-semibold text-accent underline-offset-4 hover:underline"
                     >

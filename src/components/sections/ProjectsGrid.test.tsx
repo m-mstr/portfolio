@@ -70,4 +70,15 @@ describe("ProjectsGrid", () => {
     const link = within(second).getByRole("link", { name: /Source/ });
     expect(link.getAttribute("href")).toBe("https://example.com/second");
   });
+
+  test("gives featured tools only the highlight colors", () => {
+    render(<ProjectsGrid projects={PROJECTS} />);
+
+    const featured = screen.getAllByRole("article")[0];
+    const tools = within(featured).getByRole("list", { name: "Tools" });
+    for (const tool of within(tools).getAllByRole("listitem")) {
+      expect(tool.className).toContain("border-highlight");
+      expect(tool.className).not.toMatch(/border-line|text-ink/);
+    }
+  });
 });

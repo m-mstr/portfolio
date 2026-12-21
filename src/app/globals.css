@@ -63,6 +63,7 @@ body {
   }
 
   .reveal[data-reveal="hidden"] {
+    pointer-events: none;
     mask-position: 0 100%;
     translate: 0 -2rem;
   }
