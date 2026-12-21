@@ -3,6 +3,7 @@ import Link from "next/link";
 import { OpeningChart } from "@/components/OpeningChart";
 import { OPENING } from "@/content/opening";
 import { SITE } from "@/content/site";
+import { splitHighlight } from "@/lib/highlight";
 
 const RESULT = [
   ["name", SITE.name],
@@ -11,14 +12,20 @@ const RESULT = [
 ] as const;
 
 function Tagline() {
-  const [before, after] = SITE.tagline.split(OPENING.highlight);
+  const parts = splitHighlight(SITE.tagline, OPENING.highlight);
   return (
     <p className="mt-4 max-w-[24ch] text-[clamp(20px,2.2vw,26px)] leading-tight text-ink">
-      {before}
-      <mark className="rounded-md bg-highlight px-1.5 text-on-highlight">
-        {OPENING.highlight}
-      </mark>
-      {after}
+      {parts ? (
+        <>
+          {parts[0]}
+          <mark className="rounded-md bg-highlight px-1.5 text-on-highlight">
+            {parts[1]}
+          </mark>
+          {parts[2]}
+        </>
+      ) : (
+        SITE.tagline
+      )}
     </p>
   );
 }
