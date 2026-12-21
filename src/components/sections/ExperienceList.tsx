@@ -27,7 +27,7 @@ export function ExperienceList({ jobs }: ExperienceListProps) {
               const isLast = index === job.roles.length - 1;
               return (
                 <li
-                  key={`${role.start}-${role.title}`}
+                  key={index}
                   className={`relative pl-6 ${isLast ? "" : "pb-6"}`}
                 >
                   <span

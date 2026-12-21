@@ -1,5 +1,5 @@
 import { render, screen, within } from "@testing-library/react";
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 
 import type { Project } from "@/content/projects";
 
@@ -23,6 +23,16 @@ const PROJECTS: Project[] = [
 ];
 
 describe("ProjectsGrid", () => {
+  test("shows every project even when two share a title", () => {
+    const logError = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    render(<ProjectsGrid projects={[...PROJECTS, PROJECTS[1]]} />);
+
+    expect(screen.getAllByRole("heading", { level: 3 })).toHaveLength(3);
+    expect(logError).not.toHaveBeenCalled();
+    logError.mockRestore();
+  });
+
   test("shows every project as its own titled tile", () => {
     render(<ProjectsGrid projects={PROJECTS} />);
 

@@ -82,7 +82,7 @@ describe("ExperienceList", () => {
           {
             organization: "Company",
             roles: [
-              { ...role, start: "2025-06" },
+              { ...role, start: "2024-06" },
               { ...role, start: "2024-06" },
             ],
           },

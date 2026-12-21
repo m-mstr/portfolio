@@ -20,7 +20,7 @@ export function ProjectsGrid({ projects }: ProjectsGridProps) {
 
         return (
           <article
-            key={project.title}
+            key={index}
             className={`${TILE} flex flex-col gap-4 ${layout}`}
             style={revealStep(isRowEnd ? 1 : 0)}
           >
