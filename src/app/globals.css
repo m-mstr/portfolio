@@ -13,6 +13,8 @@
   --highlight: #bae6fd;
   --on-highlight: #0d1020;
   --spot: rgb(3 105 161 / 0.1);
+  /* Point-field dots and the lines between them. */
+  --dot: rgb(13 16 32 / 0.5);
   /* The terminal stays dark in both modes. */
   --terminal: #0d1020;
   --terminal-ink: #e8ecf8;
@@ -31,6 +33,7 @@
     --accent: #7dd3fc;
     --highlight: #7dd3fc;
     --spot: rgb(125 211 252 / 0.1);
+    --dot: rgb(210 220 255 / 0.6);
     --terminal: #0b0e18;
   }
 }
@@ -97,5 +100,141 @@ body {
 
   .reveal[data-reveal="shown"][data-reveal-from="above"] {
     mask-position: 0 100%;
+  }
+}
+
+/* Follows the pointer: --mx and --my are set by OpeningIntro.tsx. */
+[data-opening] {
+  background: radial-gradient(
+    600px circle at var(--mx, 50%) var(--my, 40%),
+    var(--spot),
+    transparent 60%
+  );
+}
+
+@keyframes intro-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes intro-failsafe {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+    translate: none;
+  }
+}
+
+/* data-intro on <html>: "pending" from INTRO_SCRIPT (src/lib/introScript.ts), then typing,
+   result, chart and done from OpeningIntro.tsx. Without it, everything shows at once. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  [data-cursor="blink"] {
+    animation: intro-blink 1s steps(1) infinite;
+  }
+
+  /* If the intro never starts, everything shows after 12s. */
+  html[data-intro="pending"]
+    :is(
+      body > header,
+      [data-intro-copy] > *,
+      [data-terminal],
+      [data-intro-chart]
+    ) {
+    animation: intro-failsafe 600ms 12s both;
+  }
+
+  html[data-intro] body > header {
+    transition: opacity 600ms;
+  }
+
+  html[data-intro]:not([data-intro="done"]) body > header {
+    opacity: 0;
+  }
+
+  /* Not while pending: the failsafe can't animate this back on. */
+  html[data-intro]:not([data-intro="done"], [data-intro="pending"])
+    body
+    > header {
+    pointer-events: none;
+  }
+
+  /* The hero rises in line by line. */
+  html[data-intro] [data-intro-copy] > * {
+    transition:
+      opacity 700ms ease-out,
+      translate 700ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  html[data-intro]:not([data-intro="done"]) [data-intro-copy] > * {
+    opacity: 0;
+    translate: 0 28px;
+  }
+
+  html[data-intro] [data-intro-copy] > :nth-child(2) {
+    transition-delay: 110ms;
+  }
+
+  html[data-intro] [data-intro-copy] > :nth-child(3) {
+    transition-delay: 220ms;
+  }
+
+  html[data-intro] [data-intro-copy] > :nth-child(4) {
+    transition-delay: 330ms;
+  }
+
+  /* The terminal jumps to the centre, grows with the result, then glides home. */
+  html[data-intro] [data-terminal] {
+    transition: transform 900ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  html:is([data-intro="result"], [data-intro="chart"]) [data-terminal] {
+    transition-duration: 450ms;
+  }
+
+  html[data-intro] [data-terminal-bg] {
+    transition: bottom 450ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  html[data-intro="typing"] :is([data-terminal], [data-terminal-bg]) {
+    transition: none;
+  }
+
+  [data-result] {
+    transition: opacity 300ms;
+  }
+
+  [data-result="hidden"] {
+    opacity: 0;
+  }
+
+  [data-row] {
+    transition:
+      opacity 350ms,
+      translate 350ms;
+  }
+
+  [data-row="hidden"] {
+    opacity: 0;
+    translate: -60px 0;
+  }
+
+  /* The canvas draws the chart's line; the labels show only while it builds. */
+  html[data-intro]:not([data-intro="pending"]) [data-intro-chart] svg {
+    opacity: 0;
+  }
+
+  /* Drops back from its lifted spot only once it has faded out. */
+  html[data-intro] [data-intro-chart] {
+    transition:
+      opacity 400ms,
+      transform 0s 400ms;
+  }
+
+  html:is([data-intro="typing"], [data-intro="result"], [data-intro="done"])
+    [data-intro-chart] {
+    opacity: 0;
   }
 }

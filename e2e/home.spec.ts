@@ -1,7 +1,23 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+
+const PLAYING = /^(typing|result|chart)$/;
+
+// Any key skips the intro once it is playing.
+async function skipIntro(page: Page) {
+  const html = page.locator("html");
+  await expect(html).toHaveAttribute("data-intro", PLAYING);
+  await page.keyboard.press("Shift");
+  await expect(html).toHaveAttribute("data-intro", "done");
+}
+
+const opacity = (page: Page, selector: string) =>
+  page
+    .locator(selector)
+    .first()
+    .evaluate((el) => getComputedStyle(el).opacity);
 
 function hexToRgb(hex: string): string {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
@@ -64,6 +80,7 @@ test.describe("Home page", () => {
     await page.setViewportSize({ width: 1280, height: 600 });
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto("/");
+    await skipIntro(page);
     // Needs page room below to scroll fully off the top.
     const tile = page.locator("#experience .reveal").first();
     const placeTopAt = (shareOfScreen: number) =>
@@ -104,6 +121,7 @@ test.describe("Home page", () => {
     await page.setViewportSize({ width: 375, height: 400 });
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto("/");
+    await skipIntro(page);
     const tile = page.locator("#experience .reveal").first();
     expect(
       await tile.evaluate((element) => (element as HTMLElement).offsetHeight),
@@ -125,6 +143,7 @@ test.describe("Home page", () => {
     await page.setViewportSize({ width: 375, height: 667 });
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto("/");
+    await skipIntro(page);
     const tile = page.locator("#experience .reveal").first();
     // Scroll the tile through view and off the top, then jump it below the screen unseen.
     await tile.scrollIntoViewIfNeeded();
@@ -149,6 +168,7 @@ test.describe("Home page", () => {
   test("prints tiles that were never scrolled into view", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto("/");
+    await skipIntro(page);
     const tile = page.locator("#contact .reveal");
     await expect(tile).toHaveAttribute("data-reveal", "hidden");
 
@@ -162,6 +182,7 @@ test.describe("Home page", () => {
   test("never leaves keyboard focus inside a hidden tile", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto("/");
+    await skipIntro(page);
     const link = page.locator(".reveal a").first();
 
     for (let tab = 0; tab < 30; tab++) {
@@ -179,6 +200,7 @@ test.describe("Home page", () => {
   test("reveals the last tile at the bottom of the page", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto("/");
+    await skipIntro(page);
     const tile = page.locator("#contact .reveal");
     await expect(tile).toHaveAttribute("data-reveal", "hidden");
 
@@ -213,9 +235,7 @@ test.describe("Home page", () => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.emulateMedia({ colorScheme: "light" });
     await page.goto("/");
-    const terminal = page
-      .getByRole("table", { name: "Query result" })
-      .locator("..");
+    const terminal = page.locator("[data-terminal-bg]");
 
     const background = await terminal.evaluate(
       (element) => getComputedStyle(element).backgroundColor,
@@ -382,4 +402,162 @@ test.describe("Home page", () => {
       expect(results.violations).toEqual([]);
     });
   }
+});
+
+test.describe("Opening intro", () => {
+  test.use({ reducedMotion: "no-preference" });
+
+  test("starts with only the terminal, then types the query", async ({
+    page,
+  }) => {
+    await page.goto("/");
+
+    await expect(page.locator("[data-typed]")).toHaveText(/^sel/);
+    expect(await opacity(page, "h1")).toBe("0");
+    expect(await opacity(page, "body > header")).toBe("0");
+    await expect(
+      page.getByRole("button", { name: "Skip intro" }),
+    ).toBeVisible();
+  });
+
+  test("plays through to the hero and the point field", async ({ page }) => {
+    test.slow();
+    await page.goto("/");
+    const html = page.locator("html");
+
+    await expect(html).toHaveAttribute("data-intro", "chart", {
+      timeout: 12_000,
+    });
+    await expect(html).toHaveAttribute("data-intro", "done", {
+      timeout: 5_000,
+    });
+
+    await expect.poll(() => opacity(page, "h1")).toBe("1");
+    await expect.poll(() => opacity(page, "body > header")).toBe("1");
+    await expect(page.getByRole("button", { name: "Skip intro" })).toHaveCount(
+      0,
+    );
+    const painted = await page
+      .locator("[data-opening] canvas")
+      .evaluate((canvas: HTMLCanvasElement) =>
+        canvas
+          .getContext("2d")!
+          .getImageData(0, 0, canvas.width, canvas.height)
+          .data.some((value, i) => i % 4 === 3 && value > 0),
+      );
+    expect(painted).toBe(true);
+  });
+
+  test("skips to the hero from the Skip button", async ({ page }) => {
+    await page.goto("/");
+
+    await page.getByRole("button", { name: "Skip intro" }).click();
+
+    await expect(page.locator("html")).toHaveAttribute("data-intro", "done");
+    await expect.poll(() => opacity(page, "h1")).toBe("1");
+  });
+
+  test("skips to the hero on any key", async ({ page }) => {
+    await page.goto("/");
+
+    await skipIntro(page);
+
+    await expect.poll(() => opacity(page, "h1")).toBe("1");
+  });
+
+  test("never shifts the layout while it plays", async ({ page }) => {
+    test.slow();
+    await page.goto("/");
+    await expect(page.locator("html")).toHaveAttribute("data-intro", "done", {
+      timeout: 15_000,
+    });
+
+    const shift = await page.evaluate(
+      () =>
+        new Promise<number>((done) => {
+          let total = 0;
+          new PerformanceObserver((list) => {
+            for (const entry of list.getEntries())
+              total += (entry as PerformanceEntry & { value: number }).value;
+          }).observe({ type: "layout-shift", buffered: true });
+          setTimeout(() => done(total), 100);
+        }),
+    );
+    expect(shift).toBeLessThan(0.01);
+  });
+
+  test("shows the finished hero at once when the system asks for reduced motion", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+
+    await expect(page.locator("html")).not.toHaveAttribute("data-intro");
+    expect(await opacity(page, "h1")).toBe("1");
+    await expect(page.locator('[data-row="shown"]')).toHaveCount(3);
+    await expect(page.getByRole("button", { name: "Skip intro" })).toHaveCount(
+      0,
+    );
+  });
+
+  test("shows the finished hero without JavaScript", async ({ browser }) => {
+    const context = await browser.newContext({
+      javaScriptEnabled: false,
+      reducedMotion: "no-preference",
+    });
+    const page = await context.newPage();
+    await page.goto("/");
+
+    await expect(page.locator("html")).not.toHaveAttribute("data-intro");
+    expect(await opacity(page, "h1")).toBe("1");
+    await context.close();
+  });
+
+  test("shows everything after 12 seconds if the intro never starts", async ({
+    page,
+  }) => {
+    test.slow();
+    // Blocks the site's code only; the CSS lives in the same folder.
+    await page.route(/\/_next\/static\/chunks\/.*\.js$/, (route) =>
+      route.abort(),
+    );
+    await page.goto("/");
+    await expect(page.locator("html")).toHaveAttribute("data-intro", "pending");
+    expect(await opacity(page, "h1")).toBe("0");
+
+    await expect.poll(() => opacity(page, "h1"), { timeout: 15_000 }).toBe("1");
+    await expect.poll(() => opacity(page, "body > header")).toBe("1");
+    expect(
+      await page
+        .locator("body > header")
+        .evaluate((el) => getComputedStyle(el).pointerEvents),
+    ).toBe("auto");
+    // Under half a pixel: the animation can end on a rounding error.
+    await expect
+      .poll(() =>
+        page.locator("h1").evaluate((el) =>
+          Math.max(
+            0,
+            ...getComputedStyle(el)
+              .translate.split(" ")
+              .map((part) => Math.abs(parseFloat(part)) || 0),
+          ),
+        ),
+      )
+      .toBeLessThan(0.5);
+  });
+
+  test("has no detectable accessibility problems once the intro ends", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await skipIntro(page);
+    await expect.poll(() => opacity(page, "h1")).toBe("1");
+
+    const results = await new AxeBuilder({ page })
+      .withTags(WCAG_TAGS)
+      .analyze();
+
+    expect(results.violations).toEqual([]);
+  });
 });

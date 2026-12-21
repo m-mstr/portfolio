@@ -14,6 +14,8 @@ export default defineConfig({
   reporter: isCI ? "github" : "list",
   use: {
     baseURL,
+    // Start from the finished hero; tests that need motion turn it on and skip the intro.
+    reducedMotion: "reduce",
     trace: "retain-on-failure",
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],

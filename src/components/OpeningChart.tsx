@@ -30,7 +30,7 @@ export function OpeningChart({
   const line = points.map(([x, y]) => `${x},${y}`).join(" ");
 
   return (
-    <figure className="px-[4%] pb-6 font-mono text-[13px]">
+    <figure className="px-[4%] pb-16 font-mono text-[13px]">
       <p className="mb-2 font-semibold text-ink">{startLabel}</p>
       <div className="relative">
         {/* Sits just above the last dot, where the line ends. */}

@@ -1,8 +1,13 @@
 // PLACEHOLDER: real text comes later.
 
+import type { TypedSegment } from "@/lib/introTimeline";
+
 export interface OpeningContent {
   /** Part of SITE.tagline shown highlighted. */
   readonly highlight: string;
+  /** Typed in this order on load; each pause is counted in cursor blinks. */
+  readonly typing: readonly TypedSegment[];
+  /** The typing joined: the finished query. */
   readonly query: string;
   readonly result: { readonly role: string; readonly focus: string };
   readonly chart: {
@@ -14,9 +19,16 @@ export interface OpeningContent {
   };
 }
 
+const TYPING: readonly TypedSegment[] = [
+  { text: "select", pauseBlinks: 1.5 },
+  { text: " name, role, focus", pauseBlinks: 1.5 },
+  { text: "\nfrom me;", pauseBlinks: 1 },
+];
+
 export const OPENING: OpeningContent = {
   highlight: "building toward",
-  query: "SELECT name, role, focus\nFROM me;",
+  typing: TYPING,
+  query: TYPING.map((segment) => segment.text).join(""),
   result: {
     role: "Placeholder role",
     focus: "Placeholder focus",
