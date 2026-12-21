@@ -207,6 +207,32 @@ test.describe("Home page", () => {
     }
   });
 
+  test("keeps the terminal opaque so its text contrast never depends on the page behind it", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.emulateMedia({ colorScheme: "light" });
+    await page.goto("/");
+    const terminal = page
+      .getByRole("table", { name: "Query result" })
+      .locator("..");
+
+    const background = await terminal.evaluate(
+      (element) => getComputedStyle(element).backgroundColor,
+    );
+
+    expect(background).toMatch(/^rgb\(/);
+  });
+
+  test("shows the query result on a phone", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto("/");
+
+    await expect(
+      page.getByRole("table", { name: "Query result" }),
+    ).toBeVisible();
+  });
+
   test("fits a small phone screen without sideways scrolling", async ({
     page,
   }) => {

@@ -15,11 +15,11 @@ describe("Home page", () => {
     expect(headings[0].textContent).toBe(SITE.name);
   });
 
-  test("the opening's See projects button lands on a real section", () => {
+  test("the opening's See my work button lands on a real section", () => {
     render(<Home />);
 
     const href = screen
-      .getByRole("link", { name: "See projects" })
+      .getByRole("link", { name: "See my work ↓" })
       .getAttribute("href");
     const targetId = href?.split("#")[1] ?? "";
 
