@@ -30,6 +30,7 @@ export function revealState(
 }
 
 function apply(tile: HTMLElement, { reveal, from }: RevealState) {
+  if (reveal === "hidden" && tile.contains(document.activeElement)) return;
   if (reveal) tile.dataset.reveal = reveal;
   // Only while hidden: changing a shown tile's direction restarts its transition.
   if (from && tile.dataset.reveal === "hidden") tile.dataset.revealFrom = from;
@@ -51,30 +52,36 @@ export function RevealOnScroll() {
     }
 
     const tiles = [...document.querySelectorAll<HTMLElement>(".reveal")];
-    let observers: IntersectionObserver[] = [];
+    const observers = new Map<HTMLElement, IntersectionObserver>();
 
     // One observer per tile: a tile taller than the screen tops out below
     // ratio 1, so it needs a threshold at the share it can actually reach.
-    const observeTiles = () => {
-      observers.forEach((observer) => observer.disconnect());
-      observers = tiles.map((tile) => {
-        const full = fillRatio(tile.offsetHeight, window.innerHeight);
-        const observer = new IntersectionObserver(
-          (entries) =>
-            entries.forEach((e) => apply(tile, revealState(e, full))),
-          { threshold: [0, full - RATIO_TOLERANCE] },
-        );
-        observer.observe(tile);
-        return observer;
-      });
+    const watch = (tile: HTMLElement) => {
+      observers.get(tile)?.disconnect();
+      const full = fillRatio(tile.offsetHeight, window.innerHeight);
+      const observer = new IntersectionObserver(
+        (entries) => entries.forEach((e) => apply(tile, revealState(e, full))),
+        { threshold: [0, Math.max(0, full - RATIO_TOLERANCE)] },
+      );
+      observer.observe(tile);
+      observers.set(tile, observer);
     };
+    const watchAll = () => tiles.forEach(watch);
+    const resizeObserver =
+      typeof ResizeObserver === "function"
+        ? new ResizeObserver((entries) =>
+            entries.forEach((e) => watch(e.target as HTMLElement)),
+          )
+        : null;
 
-    observeTiles();
-    window.addEventListener("resize", observeTiles);
+    watchAll();
+    tiles.forEach((tile) => resizeObserver?.observe(tile));
+    window.addEventListener("resize", watchAll);
     document.addEventListener("focusin", revealFocusedTile);
     return () => {
       observers.forEach((observer) => observer.disconnect());
-      window.removeEventListener("resize", observeTiles);
+      resizeObserver?.disconnect();
+      window.removeEventListener("resize", watchAll);
       document.removeEventListener("focusin", revealFocusedTile);
       tiles.forEach((tile) => {
         delete tile.dataset.reveal;

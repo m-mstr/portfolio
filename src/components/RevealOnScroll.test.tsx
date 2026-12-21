@@ -147,6 +147,51 @@ describe("RevealOnScroll", () => {
     expect(tile.dataset.reveal).toBe("shown");
   });
 
+  test("never hides a tile that holds keyboard focus", () => {
+    Object.defineProperty(tile, "offsetHeight", { value: 200 });
+    render(<RevealOnScroll />);
+    report(200, 200, 300);
+    act(() => link.focus());
+
+    report(200, 0, -250);
+
+    expect(tile.dataset.reveal).toBe("shown");
+  });
+
+  test("keeps thresholds valid when the screen has no height", () => {
+    vi.stubGlobal("innerHeight", 0);
+
+    render(<RevealOnScroll />);
+
+    expect(observers.at(-1)!.threshold).toEqual([0, 0]);
+  });
+
+  test("re-measures a tile when its size changes", () => {
+    let onResize: ResizeObserverCallback = () => {};
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(callback: ResizeObserverCallback) {
+          onResize = callback;
+        }
+        observe = vi.fn();
+        disconnect = vi.fn();
+      },
+    );
+    Object.defineProperty(tile, "offsetHeight", { value: 200 });
+    render(<RevealOnScroll />);
+
+    Object.defineProperty(tile, "offsetHeight", { value: 2000 });
+    act(() =>
+      onResize(
+        [{ target: tile } as unknown as ResizeObserverEntry],
+        {} as ResizeObserver,
+      ),
+    );
+
+    expect(observers.at(-1)!.threshold).toEqual([0, 0.49]);
+  });
+
   test("shows every tile again when it goes away", () => {
     const { unmount } = render(<RevealOnScroll />);
     report(1250, 0);
