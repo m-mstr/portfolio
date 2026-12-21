@@ -14,7 +14,7 @@ const eslintConfig = defineConfig([
       "jsx-a11y/alt-text": ["error", { elements: ["img"], img: ["Image"] }],
     },
   },
-  // Last, to switch off rules that clash with Prettier.
+  // After the Next.js configs, to switch off rules that clash with Prettier.
   prettier,
   globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts"]),
 ]);

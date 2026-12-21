@@ -93,7 +93,7 @@ test.describe("Home page", () => {
     await placeTopAt(-0.4);
     await settle();
     await expect(tile).toHaveAttribute("data-reveal", "hidden");
-    await placeTopAt(0.3);
+    await placeTopAt(-0.1);
     await expect(tile).toHaveAttribute("data-reveal", "shown");
     await expect(tile).toHaveAttribute("data-reveal-from", "above");
   });
@@ -125,16 +125,25 @@ test.describe("Home page", () => {
     await page.setViewportSize({ width: 375, height: 667 });
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto("/");
+    const tile = page.locator("#experience .reveal").first();
+    // Scroll the tile through view and off the top, then jump it below the screen unseen.
+    await tile.scrollIntoViewIfNeeded();
+    await expect(tile).toHaveAttribute("data-reveal", "shown");
+    await page.evaluate(() =>
+      window.scrollTo(0, document.documentElement.scrollHeight),
+    );
+    await expect(tile).toHaveAttribute("data-reveal-from", "above");
+    await page.keyboard.press("Home");
+    // Home scrolls smoothly; jumping mid-scroll would be carried back up.
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
 
     await page
       .getByRole("navigation", { name: "Main" })
       .getByRole("link", { name: "Experience" })
       .click();
 
-    await expect(page.locator("#experience .reveal").first()).toHaveAttribute(
-      "data-reveal",
-      "shown",
-    );
+    await expect(tile).toHaveAttribute("data-reveal", "shown");
+    await expect(tile).toHaveAttribute("data-reveal-from", "below");
   });
 
   test("prints tiles that were never scrolled into view", async ({ page }) => {

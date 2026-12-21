@@ -26,15 +26,25 @@ export function revealState(
       : "below";
   if (!entry.isIntersecting) return { reveal: "hidden", from };
   return entry.intersectionRatio >= fullRatio * REVEAL_SHARE
-    ? { reveal: "shown" }
+    ? { reveal: "shown", from }
     : { from };
 }
 
 function apply(tile: HTMLElement, { reveal, from }: RevealState) {
-  if (reveal === "hidden" && tile.contains(document.activeElement)) return;
-  if (reveal) tile.dataset.reveal = reveal;
-  // Only while hidden: changing a shown tile's direction restarts its transition.
-  if (from && tile.dataset.reveal === "hidden") tile.dataset.revealFrom = from;
+  const { dataset } = tile;
+  if (reveal === "hidden") {
+    if (tile.contains(document.activeElement)) return;
+    Object.assign(dataset, { reveal, revealFrom: from });
+    return;
+  }
+  // A shown tile keeps its direction until it hides again.
+  if (dataset.reveal === "shown") return;
+  if (from && dataset.revealFrom !== from) {
+    dataset.revealFrom = from;
+    // Apply the new hidden side before revealing, or the wipe starts from the old one.
+    if (reveal) void tile.offsetHeight;
+  }
+  if (reveal) dataset.reveal = reveal;
 }
 
 function revealFocusedTile(event: FocusEvent) {
@@ -54,10 +64,14 @@ export function RevealOnScroll() {
 
     const tiles = [...document.querySelectorAll<HTMLElement>(".reveal")];
     const observers = new Map<HTMLElement, IntersectionObserver>();
+    const measured = new Map<HTMLElement, string>();
 
     // One observer per tile: a tile taller than the screen tops out below
     // ratio 1, so its threshold depends on its own height.
     const watch = (tile: HTMLElement) => {
+      const size = `${tile.offsetHeight}x${window.innerHeight}`;
+      if (measured.get(tile) === size) return;
+      measured.set(tile, size);
       observers.get(tile)?.disconnect();
       const full = fillRatio(tile.offsetHeight, window.innerHeight);
       const observer = new IntersectionObserver(

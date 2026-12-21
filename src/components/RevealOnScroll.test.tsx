@@ -47,15 +47,21 @@ describe("revealState", () => {
     });
   });
 
-  test("shows a tile once 60% of it is on screen", () => {
+  test("shows a tile once 60% of it is on screen, noting which side", () => {
     expect(revealState(entry(200, 120, SCREEN - 120), 1)).toEqual({
       reveal: "shown",
+      from: "below",
+    });
+    expect(revealState(entry(200, 120, -80), 1)).toEqual({
+      reveal: "shown",
+      from: "above",
     });
   });
 
   test("shows a tile taller than the screen once it covers 60% of it", () => {
     expect(revealState(entry(1250, 600, 400), 0.8)).toEqual({
       reveal: "shown",
+      from: "below",
     });
   });
 });
@@ -137,11 +143,36 @@ describe("RevealOnScroll", () => {
       reveal: "hidden",
       revealFrom: "above",
     });
-    report(200, 200, 300);
+    report(200, 100, -100);
+    report(200, 150, -50);
     expect(tile.dataset).toMatchObject({
       reveal: "shown",
       revealFrom: "above",
     });
+  });
+
+  test("takes its direction from where it is when it jumps straight to shown", () => {
+    Object.defineProperty(tile, "offsetHeight", { value: 200 });
+    render(<RevealOnScroll />);
+    report(200, 0, -250);
+    expect(tile.dataset.revealFrom).toBe("above");
+
+    report(200, 200, 300);
+
+    expect(tile.dataset).toMatchObject({
+      reveal: "shown",
+      revealFrom: "below",
+    });
+  });
+
+  test("keeps a shown tile's direction while it moves", () => {
+    Object.defineProperty(tile, "offsetHeight", { value: 200 });
+    render(<RevealOnScroll />);
+    report(200, 200, 300);
+
+    report(200, 150, -50);
+
+    expect(tile.dataset.revealFrom).toBe("below");
   });
 
   test("shows a hidden tile as soon as keyboard focus moves into it", () => {
@@ -170,6 +201,31 @@ describe("RevealOnScroll", () => {
     render(<RevealOnScroll />);
 
     expect(observers.at(-1)!.threshold).toEqual([0, 0]);
+  });
+
+  test("does not rebuild a tile's observer when its size is unchanged", () => {
+    let onResize: ResizeObserverCallback = () => {};
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(callback: ResizeObserverCallback) {
+          onResize = callback;
+        }
+        observe = vi.fn();
+        disconnect = vi.fn();
+      },
+    );
+    render(<RevealOnScroll />);
+    const created = observers.length;
+
+    act(() =>
+      onResize(
+        [{ target: tile } as unknown as ResizeObserverEntry],
+        {} as ResizeObserver,
+      ),
+    );
+
+    expect(observers).toHaveLength(created);
   });
 
   test("re-measures a tile when its size changes", () => {
