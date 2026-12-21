@@ -1,6 +1,6 @@
 import type { Project } from "@/content/projects";
 
-import { CHIP, LABEL, TILE } from "./PageSection";
+import { CHIP, LABEL, TILE, revealStep } from "./PageSection";
 
 const SPANS = ["md:col-span-3", "md:col-span-2"] as const;
 
@@ -16,11 +16,13 @@ export function ProjectsGrid({ projects }: ProjectsGridProps) {
         const layout = isFeatured
           ? "md:col-span-5 md:grid md:grid-cols-[2fr_3fr] md:gap-8"
           : SPANS[(index - 1) % SPANS.length];
+        const isRowEnd = !isFeatured && (index - 1) % 2 === 1;
 
         return (
           <article
             key={project.title}
             className={`${TILE} flex flex-col gap-4 ${layout}`}
+            style={revealStep(isRowEnd ? 1 : 0)}
           >
             <div className="flex flex-col gap-3">
               {isFeatured && <p className={LABEL}>Featured</p>}

@@ -1,6 +1,6 @@
 import type { SkillGroup } from "@/content/skills";
 
-import { CHIP, LABEL, TILE } from "./PageSection";
+import { CHIP, LABEL, TILE, revealStep } from "./PageSection";
 
 const SPANS = [
   "sm:col-span-4",
@@ -22,6 +22,8 @@ export function SkillsGrid({ groups }: SkillsGridProps) {
           <div
             key={group.name}
             className={`${TILE} ${SPANS[index % SPANS.length]}`}
+            // Spans pair up to 6 columns, so odd tiles end a row.
+            style={revealStep(index % 2 === 1 ? 1 : 0)}
           >
             <p id={labelId} className={LABEL}>
               {group.name}

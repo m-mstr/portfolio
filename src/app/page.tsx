@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { Opening } from "@/components/Opening";
+import { RevealOnScroll } from "@/components/RevealOnScroll";
 import { ContactPanel } from "@/components/sections/ContactPanel";
 import { ExperienceList } from "@/components/sections/ExperienceList";
 import { PageSection } from "@/components/sections/PageSection";
@@ -30,6 +31,8 @@ export default function Home() {
           {SECTION_CONTENT[section.id]}
         </PageSection>
       ))}
+
+      <RevealOnScroll />
     </div>
   );
 }

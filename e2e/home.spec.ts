@@ -1,10 +1,8 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-// The accessibility standard this site targets: WCAG 2.2, levels A and AA.
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
-// "#0369a1" -> "rgb(3, 105, 161)", the format browsers report colors in.
 function hexToRgb(hex: string): string {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
   return `rgb(${r}, ${g}, ${b})`;
@@ -30,7 +28,6 @@ test.describe("Home page", () => {
   }) => {
     await page.goto("/");
 
-    // The skip link is the first thing Tab reaches.
     await page.keyboard.press("Tab");
     const skipLink = page.getByRole("link", { name: "Skip to content" });
     await expect(skipLink).toBeFocused();
@@ -41,7 +38,7 @@ test.describe("Home page", () => {
   });
 
   test("jumps to a section from the header menu", async ({ page }) => {
-    // A short window, so Contact starts out of view and a jump is needed.
+    // Short window so Contact starts off screen.
     await page.setViewportSize({ width: 1280, height: 500 });
     await page.goto("/");
     const heading = page.getByRole("heading", { name: "Contact", level: 2 });
@@ -54,12 +51,72 @@ test.describe("Home page", () => {
 
     await expect(page).toHaveURL(/#contact$/);
     await expect(heading).toBeInViewport();
-    // The heading must land below the sticky header, not hidden under it.
     const headerBox = await page.getByRole("banner").boundingBox();
     const headingBox = await heading.boundingBox();
     expect(headingBox!.y).toBeGreaterThanOrEqual(
       headerBox!.y + headerBox!.height,
     );
+  });
+
+  test("plays the reveal once a tile is fully on screen, in both scroll directions", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 600 });
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto("/");
+    // Needs page room below to scroll fully off the top.
+    const tile = page.locator("#experience .reveal").first();
+    const placeTopAt = (shareOfScreen: number) =>
+      tile.evaluate((element, share) => {
+        const top = element.getBoundingClientRect().top + window.scrollY;
+        window.scrollTo(0, top - window.innerHeight * share);
+      }, shareOfScreen);
+
+    await expect(tile).toHaveAttribute("data-reveal", "hidden");
+    await placeTopAt(0.95);
+    await page.waitForTimeout(200);
+    await expect(tile).toHaveAttribute("data-reveal", "hidden");
+    await placeTopAt(0.3);
+    await expect(tile).toHaveAttribute("data-reveal", "shown");
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect(tile).toHaveAttribute("data-reveal", "hidden");
+    await expect(tile).toHaveAttribute("data-reveal-from", "below");
+    await placeTopAt(-1);
+    await placeTopAt(-0.1);
+    await expect(tile).toHaveAttribute("data-reveal-from", "above");
+    await placeTopAt(0.3);
+    await expect(tile).toHaveAttribute("data-reveal", "shown");
+  });
+
+  test("reveals the last tile at the bottom of the page", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto("/");
+    const tile = page.locator("#contact .reveal");
+    await expect(tile).toHaveAttribute("data-reveal", "hidden");
+
+    await page.evaluate(() =>
+      window.scrollTo(0, document.documentElement.scrollHeight),
+    );
+
+    await expect(tile).toHaveAttribute("data-reveal", "shown");
+  });
+
+  test("keeps every tile still when the system asks for reduced motion", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/", { waitUntil: "networkidle" });
+
+    const tiles = await page.locator(".reveal").evaluateAll((elements) =>
+      elements.map((tile) => ({
+        reveal: tile.getAttribute("data-reveal"),
+        mask: getComputedStyle(tile).maskImage,
+      })),
+    );
+    expect(tiles.length).toBeGreaterThan(0);
+    for (const tile of tiles) {
+      expect(tile).toEqual({ reveal: null, mask: "none" });
+    }
   });
 
   test("fits a small phone screen without sideways scrolling", async ({
@@ -81,8 +138,7 @@ test.describe("Home page", () => {
   test("uses the self-hosted fonts", async ({ page }) => {
     await page.goto("/");
 
-    // Ask the browser which font files actually match each font family.
-    // System fonts (like Arial) are not in document.fonts, so they count as 0.
+    // System fonts aren't in document.fonts, so they count as 0.
     const fonts = await page.evaluate(async () => {
       const firstFamily = (value: string) => value.split(",")[0].trim();
       const sans = firstFamily(getComputedStyle(document.body).fontFamily);
@@ -105,7 +161,6 @@ test.describe("Home page", () => {
       };
     });
 
-    // Fail with a clear message if a font family is not set up at all.
     expect(fonts.sans, "body font family").not.toBe("");
     expect(fonts.mono, "--font-jetbrains-mono variable").not.toBe("");
     expect(fonts).toMatchObject({
@@ -116,8 +171,6 @@ test.describe("Home page", () => {
     });
   });
 
-  // The approved palette: what the page body renders (rgb) and every color
-  // token as written in globals.css (hex).
   const TOKENS = [
     "page",
     "tile",
@@ -172,8 +225,7 @@ test.describe("Home page", () => {
         return {
           background: body.backgroundColor,
           text: body.color,
-          // Let the browser resolve each token to rgb(), so spelling
-          // differences (#fff vs #ffffff) can't fail the test.
+          // Resolved by the browser, so #fff vs #ffffff can't fail.
           tokens: Object.fromEntries(
             tokenNames.map((name) => {
               const probe = document.createElement("span");
@@ -202,7 +254,6 @@ test.describe("Home page", () => {
     });
   }
 
-  // The site follows the visitor's system theme, so check both.
   for (const colorScheme of ["light", "dark"] as const) {
     test(`has no detectable accessibility problems in ${colorScheme} mode`, async ({
       page,

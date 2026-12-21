@@ -8,25 +8,15 @@ const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
   {
-    // The plugin's full recommended accessibility rules, as errors. Next.js
-    // registers the plugin but turns on only a few rules, as warnings. Only
-    // the rules are taken here: registering the plugin again is an error.
+    // Only the rules: Next.js already registers the plugin, and registering it again errors.
     rules: {
       ...jsxA11y.flatConfigs.recommended.rules,
-      // Keep Next.js's extra check that its <Image> component has alt text.
       "jsx-a11y/alt-text": ["error", { elements: ["img"], img: ["Image"] }],
     },
   },
-  // After the Next.js configs, so it switches off ESLint formatting rules that clash with Prettier.
+  // Last, to switch off rules that clash with Prettier.
   prettier,
-  // Override default ignores of eslint-config-next.
-  globalIgnores([
-    // Default ignores of eslint-config-next:
-    ".next/**",
-    "out/**",
-    "build/**",
-    "next-env.d.ts",
-  ]),
+  globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts"]),
 ]);
 
 export default eslintConfig;

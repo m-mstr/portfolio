@@ -7,10 +7,8 @@ import { SITE } from "@/content/site";
 
 import "./globals.css";
 
-// Self-hosted fonts: served from this site, never from a font CDN.
-// Where each file came from is recorded in ./fonts/SOURCES.md.
+// Font sources: ./fonts/SOURCES.md
 
-// One variable font file covers every weight from 100 to 900.
 const adwaitaSans = localFont({
   src: "./fonts/AdwaitaSans-Latin.woff2",
   weight: "100 900",
@@ -34,8 +32,7 @@ export const metadata: Metadata = {
   description: `${SITE.tagline} Based in Maryland, US (remote).`,
 };
 
-// The year for the footer, worked out once and cached (Next.js won't put a
-// live clock reading into a prebuilt page). Updates on the next deploy.
+// Cached: Next.js won't prerender a live clock. Updates on the next deploy.
 async function getCurrentYear(): Promise<number> {
   "use cache";
   cacheLife("max");
@@ -49,7 +46,6 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       className={`${adwaitaSans.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
-        {/* Hidden until focused: lets keyboard users jump past the menu. */}
         <a
           href="#main"
           className="sr-only z-20 rounded-sm bg-highlight px-4 py-2 font-medium text-on-highlight focus:not-sr-only focus:fixed focus:top-3 focus:left-3"

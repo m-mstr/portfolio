@@ -1,5 +1,3 @@
-// Public facts about the site owner, in one place so every page and
-// component shows the same thing.
 export const SITE = {
   name: "Matt Mister",
   tagline: "Data analyst building toward data and software engineering.",
@@ -13,9 +11,8 @@ export const SITE = {
 export type SectionId = "projects" | "experience" | "skills" | "contact";
 
 export interface Section {
-  /** The section's HTML id, used in links like "/#projects". */
   readonly id: SectionId;
-  /** The section heading, also used as its menu label. */
+  /** Also the menu label. */
   readonly label: string;
 }
 

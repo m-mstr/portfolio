@@ -1,8 +1,13 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 import type { Section } from "@/content/site";
 
-export const TILE = "rounded-2xl border border-line bg-tile p-6";
+export const TILE = "reveal rounded-2xl border border-line bg-tile p-6";
+
+/** 0 = left tile in a row, 1 = right (reveals later). */
+export function revealStep(step: 0 | 1): CSSProperties {
+  return { "--reveal-step": step } as CSSProperties;
+}
 
 export const CHIP =
   "rounded-full border border-line px-2.5 py-0.5 font-mono text-xs text-ink";

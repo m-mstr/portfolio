@@ -22,4 +22,16 @@ describe("SkillsGrid", () => {
     ).toEqual(["One", "Two", "Three"]);
     expect(screen.getByRole("list", { name: "Group B" })).toBeTruthy();
   });
+
+  test("staggers the reveal of the second tile in each row", () => {
+    render(<SkillsGrid groups={GROUPS} />);
+
+    const tiles = screen
+      .getAllByRole("list")
+      .map((list) => list.parentElement!);
+    expect(tiles.every((tile) => tile.classList.contains("reveal"))).toBe(true);
+    expect(
+      tiles.map((tile) => tile.style.getPropertyValue("--reveal-step")),
+    ).toEqual(["0", "1"]);
+  });
 });

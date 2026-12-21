@@ -52,6 +52,17 @@ describe("ProjectsGrid", () => {
     expect(within(tools).getAllByRole("listitem")).toHaveLength(2);
   });
 
+  test("staggers the reveal of the second tile in each row", () => {
+    const third = { ...PROJECTS[1], title: "Third project" };
+    render(<ProjectsGrid projects={[...PROJECTS, third]} />);
+
+    const tiles = screen.getAllByRole("article");
+    expect(tiles.every((tile) => tile.classList.contains("reveal"))).toBe(true);
+    expect(
+      tiles.map((tile) => tile.style.getPropertyValue("--reveal-step")),
+    ).toEqual(["0", "0", "1"]);
+  });
+
   test("links to each project's pages", () => {
     render(<ProjectsGrid projects={PROJECTS} />);
 
