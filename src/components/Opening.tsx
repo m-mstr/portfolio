@@ -25,7 +25,7 @@ function Tagline() {
 
 function Terminal() {
   return (
-    <div className="hidden min-w-[min(520px,92vw)] rounded-[18px] border border-line bg-terminal/80 pb-[18px] font-mono text-sm leading-relaxed text-terminal-ink shadow-[0_30px_80px_-30px_rgb(0_0_0/0.6)] backdrop-blur-sm [font-variant-ligatures:none] lg:block">
+    <div className="hidden min-w-[min(520px,92vw)] rounded-[18px] border border-line bg-terminal pb-[18px] font-mono text-sm leading-relaxed text-terminal-ink shadow-[0_30px_80px_-30px_rgb(0_0_0/0.6)] [font-variant-ligatures:none] lg:block">
       <div
         aria-hidden="true"
         className="mb-3 flex gap-1.5 border-b border-terminal-line px-3.5 py-3"
