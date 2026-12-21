@@ -96,7 +96,8 @@ jobs:
         run: pnpm build
 
       - name: Run Lighthouse
-        # lighthouserc.json: 5 runs; fails if any category's median is below 95.
+        # lighthouserc.json: 5 runs; fails if a median is below 95 (performance: 85).
+        # Performance is lower because the hero waits for the intro's JavaScript.
         run: pnpm exec lhci autorun
 
       - name: Save the Lighthouse reports
