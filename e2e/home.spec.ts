@@ -224,6 +224,15 @@ test.describe("Home page", () => {
     expect(background).toMatch(/^rgb\(/);
   });
 
+  test("shows the query result on a phone", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto("/");
+
+    await expect(
+      page.getByRole("table", { name: "Query result" }),
+    ).toBeVisible();
+  });
+
   test("fits a small phone screen without sideways scrolling", async ({
     page,
   }) => {
