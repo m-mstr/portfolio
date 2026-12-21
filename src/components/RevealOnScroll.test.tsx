@@ -22,6 +22,10 @@ describe("fillRatio", () => {
   test("is the share a taller tile can show at once", () => {
     expect(fillRatio(1250, SCREEN)).toBe(0.8);
   });
+
+  test("is 1 for a tile with no height", () => {
+    expect(fillRatio(0, 0)).toBe(1);
+  });
 });
 
 describe("revealState", () => {
@@ -37,18 +41,20 @@ describe("revealState", () => {
   });
 
   test("notes which edge a partly visible tile is crossing", () => {
-    expect(revealState(entry(200, 150, -50), 1)).toEqual({ from: "above" });
-    expect(revealState(entry(200, 150, SCREEN - 150), 1)).toEqual({
+    expect(revealState(entry(200, 100, -100), 1)).toEqual({ from: "above" });
+    expect(revealState(entry(200, 100, SCREEN - 100), 1)).toEqual({
       from: "below",
     });
   });
 
-  test("shows a tile once it is fully on screen", () => {
-    expect(revealState(entry(200, 200, 300), 1)).toEqual({ reveal: "shown" });
+  test("shows a tile once 60% of it is on screen", () => {
+    expect(revealState(entry(200, 120, SCREEN - 120), 1)).toEqual({
+      reveal: "shown",
+    });
   });
 
-  test("shows a tile taller than the screen once it fills the screen", () => {
-    expect(revealState(entry(1250, 995, -100), 0.8)).toEqual({
+  test("shows a tile taller than the screen once it covers 60% of it", () => {
+    expect(revealState(entry(1250, 600, 400), 0.8)).toEqual({
       reveal: "shown",
     });
   });
@@ -107,7 +113,7 @@ describe("RevealOnScroll", () => {
   test("watches each tile up to the share of it the screen can show", () => {
     render(<RevealOnScroll />);
 
-    expect(observers.at(-1)!.threshold).toEqual([0, 0.79]);
+    expect(observers.at(-1)!.threshold).toEqual([0, 0.48]);
   });
 
   test("replays the reveal from whichever side the tile scrolls in", () => {
@@ -124,7 +130,7 @@ describe("RevealOnScroll", () => {
       reveal: "shown",
       revealFrom: "below",
     });
-    report(200, 150, -50);
+    report(200, 100, -100);
     expect(tile.dataset.revealFrom).toBe("below");
     report(200, 0, -250);
     expect(tile.dataset).toMatchObject({
@@ -189,7 +195,7 @@ describe("RevealOnScroll", () => {
       ),
     );
 
-    expect(observers.at(-1)!.threshold).toEqual([0, 0.49]);
+    expect(observers.at(-1)!.threshold).toEqual([0, 0.3]);
   });
 
   test("shows every tile again when it goes away", () => {

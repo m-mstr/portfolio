@@ -58,7 +58,7 @@ test.describe("Home page", () => {
     );
   });
 
-  test("plays the reveal once a tile is fully on screen, in both scroll directions", async ({
+  test("plays the reveal once a tile is mostly on screen, in both scroll directions", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 600 });
@@ -90,7 +90,7 @@ test.describe("Home page", () => {
     await placeTopAt(-1);
     await expect(tile).toHaveAttribute("data-reveal", "hidden");
     await expect(tile).toHaveAttribute("data-reveal-from", "above");
-    await placeTopAt(-0.1);
+    await placeTopAt(-0.4);
     await settle();
     await expect(tile).toHaveAttribute("data-reveal", "hidden");
     await placeTopAt(0.3);
@@ -98,7 +98,7 @@ test.describe("Home page", () => {
     await expect(tile).toHaveAttribute("data-reveal-from", "above");
   });
 
-  test("reveals a tile taller than the screen once it fills the screen", async ({
+  test("reveals a tile taller than the screen once it covers most of it", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 375, height: 400 });
@@ -117,6 +117,37 @@ test.describe("Home page", () => {
     for (let step = 0; step < 70; step++) await page.mouse.wheel(0, 4);
 
     await expect(tile).toHaveAttribute("data-reveal", "shown");
+  });
+
+  test("reveals the first tile after a header-menu jump on a phone", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 375, height: 667 });
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto("/");
+
+    await page
+      .getByRole("navigation", { name: "Main" })
+      .getByRole("link", { name: "Experience" })
+      .click();
+
+    await expect(page.locator("#experience .reveal").first()).toHaveAttribute(
+      "data-reveal",
+      "shown",
+    );
+  });
+
+  test("prints tiles that were never scrolled into view", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto("/");
+    const tile = page.locator("#contact .reveal");
+    await expect(tile).toHaveAttribute("data-reveal", "hidden");
+
+    await page.emulateMedia({ media: "print" });
+
+    expect(
+      await tile.evaluate((element) => getComputedStyle(element).maskImage),
+    ).toBe("none");
   });
 
   test("never leaves keyboard focus inside a hidden tile", async ({ page }) => {

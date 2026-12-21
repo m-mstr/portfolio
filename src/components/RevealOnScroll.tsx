@@ -2,8 +2,8 @@
 
 import { useEffect } from "react";
 
-// Slack for sub-pixel rounding and fractional zoom.
-const RATIO_TOLERANCE = 0.01;
+// Share of a tile (or of the screen, for taller tiles) visible before it reveals.
+const REVEAL_SHARE = 0.6;
 
 interface RevealState {
   reveal?: "hidden" | "shown";
@@ -12,7 +12,8 @@ interface RevealState {
 
 /** Share of a tile the screen can show at once. */
 export function fillRatio(tileHeight: number, screenHeight: number): number {
-  return Math.min(1, screenHeight / tileHeight);
+  if (!(tileHeight > 0)) return 1;
+  return Math.min(1, Math.max(0, screenHeight / tileHeight));
 }
 
 export function revealState(
@@ -24,7 +25,7 @@ export function revealState(
       ? "above"
       : "below";
   if (!entry.isIntersecting) return { reveal: "hidden", from };
-  return entry.intersectionRatio >= fullRatio - RATIO_TOLERANCE
+  return entry.intersectionRatio >= fullRatio * REVEAL_SHARE
     ? { reveal: "shown" }
     : { from };
 }
@@ -55,13 +56,13 @@ export function RevealOnScroll() {
     const observers = new Map<HTMLElement, IntersectionObserver>();
 
     // One observer per tile: a tile taller than the screen tops out below
-    // ratio 1, so it needs a threshold at the share it can actually reach.
+    // ratio 1, so its threshold depends on its own height.
     const watch = (tile: HTMLElement) => {
       observers.get(tile)?.disconnect();
       const full = fillRatio(tile.offsetHeight, window.innerHeight);
       const observer = new IntersectionObserver(
         (entries) => entries.forEach((e) => apply(tile, revealState(e, full))),
-        { threshold: [0, Math.max(0, full - RATIO_TOLERANCE)] },
+        { threshold: [0, full * REVEAL_SHARE] },
       );
       observer.observe(tile);
       observers.set(tile, observer);
