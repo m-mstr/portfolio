@@ -9,7 +9,7 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-10 border-b border-line bg-page/85 backdrop-blur">
       {/* Links wrap onto a second row on small screens: no hamburger menu. */}
-      <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 py-3">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 py-3">
         <Link
           href="/"
           className="rounded-sm font-semibold tracking-tight text-ink transition-colors hover:text-accent"

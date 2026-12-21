@@ -12,6 +12,13 @@
   --accent: #0369a1;
   --highlight: #bae6fd;
   --on-highlight: #0d1020;
+  --spot: rgb(3 105 161 / 0.1);
+  /* The terminal stays dark in both modes. */
+  --terminal: #0d1020;
+  --terminal-ink: #e8ecf8;
+  --terminal-accent: #7dd3fc;
+  --terminal-muted: #9aa3bd;
+  --terminal-line: #2b3349;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -23,6 +30,8 @@
     --muted: #9aa3bd;
     --accent: #7dd3fc;
     --highlight: #7dd3fc;
+    --spot: rgb(125 211 252 / 0.1);
+    --terminal: #0b0e18;
   }
 }
 
@@ -35,6 +44,11 @@
   --color-accent: var(--accent);
   --color-highlight: var(--highlight);
   --color-on-highlight: var(--on-highlight);
+  --color-terminal: var(--terminal);
+  --color-terminal-ink: var(--terminal-ink);
+  --color-terminal-accent: var(--terminal-accent);
+  --color-terminal-muted: var(--terminal-muted);
+  --color-terminal-line: var(--terminal-line);
   --font-sans: var(--font-adwaita-sans);
   --font-mono: var(--font-jetbrains-mono);
 }

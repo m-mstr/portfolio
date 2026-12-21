@@ -1,6 +1,7 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { describe, expect, test } from "vitest";
 
+import { OPENING } from "@/content/opening";
 import { SITE } from "@/content/site";
 
 import { Opening } from "./Opening";
@@ -14,19 +15,51 @@ describe("Opening", () => {
     expect(heading.textContent).toBe(SITE.name);
   });
 
-  test("shows the positioning line", () => {
+  test("shows the location and the positioning line with its highlight", () => {
     render(<Opening />);
 
-    expect(screen.getByText(SITE.tagline)).toBeDefined();
+    expect(screen.getByText(SITE.location)).toBeDefined();
+    const highlight = screen.getByText(OPENING.highlight);
+    expect(highlight.tagName).toBe("MARK");
+    expect(highlight.parentElement!.textContent).toBe(SITE.tagline);
   });
 
-  test("offers a jump to the projects and a link to GitHub", () => {
+  test("offers a jump to the projects", () => {
     render(<Opening />);
 
-    const projects = screen.getByRole("link", { name: "See projects" });
-    const github = screen.getByRole("link", { name: "GitHub" });
+    const work = screen.getByRole("link", { name: "See my work ↓" });
 
-    expect(projects.getAttribute("href")).toBe("/#projects");
-    expect(github.getAttribute("href")).toBe(SITE.links.github);
+    expect(work.getAttribute("href")).toBe("/#projects");
+  });
+
+  test("shows the query and its one-row result", () => {
+    render(<Opening />);
+
+    // Exact match: the default collapses the query's line break.
+    expect(
+      screen.getByText(OPENING.query, { normalizer: (text) => text }),
+    ).toBeDefined();
+    const result = screen.getByRole("table", { name: "Query result" });
+    const cells = within(result).getAllByRole("cell");
+    expect(cells.map((cell) => cell.textContent)).toEqual([
+      SITE.name,
+      OPENING.result.role,
+      OPENING.result.focus,
+    ]);
+  });
+
+  test("draws the chart as a labelled image with its labels", () => {
+    render(<Opening />);
+
+    expect(
+      screen.getByRole("img", { name: OPENING.chart.description }),
+    ).toBeDefined();
+    for (const label of [
+      OPENING.chart.startLabel,
+      OPENING.chart.endLabel,
+      OPENING.chart.caption,
+    ]) {
+      expect(screen.getByText(label)).toBeDefined();
+    }
   });
 });

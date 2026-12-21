@@ -9,7 +9,7 @@ interface SiteFooterProps {
 export function SiteFooter({ year }: SiteFooterProps) {
   return (
     <footer className="border-t border-line">
-      <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 py-6 text-sm text-muted">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 py-6 text-sm text-muted">
         <p>
           © {year} {SITE.name}
         </p>

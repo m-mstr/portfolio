@@ -23,16 +23,17 @@ const SECTION_CONTENT: Record<SectionId, ReactNode> = {
 
 export default function Home() {
   return (
-    <div className="mx-auto max-w-5xl px-5">
+    <>
       <Opening />
+      <div className="mx-auto max-w-7xl px-5">
+        {SECTIONS.map((section, index) => (
+          <PageSection key={section.id} section={section} number={index + 1}>
+            {SECTION_CONTENT[section.id]}
+          </PageSection>
+        ))}
 
-      {SECTIONS.map((section, index) => (
-        <PageSection key={section.id} section={section} number={index + 1}>
-          {SECTION_CONTENT[section.id]}
-        </PageSection>
-      ))}
-
-      <RevealOnScroll />
-    </div>
+        <RevealOnScroll />
+      </div>
+    </>
   );
 }
