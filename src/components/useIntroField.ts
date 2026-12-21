@@ -2,6 +2,7 @@ import { type RefObject, useEffect } from "react";
 
 import { drawChart, drawField, type FieldColors } from "@/lib/drawField";
 import { INTRO } from "@/lib/introTimeline";
+import { getMotion, subscribeMotion } from "@/lib/motion";
 import {
   burst,
   chartPoints,
@@ -82,6 +83,8 @@ export function useIntroField(
     const start = performance.now();
     let frame = 0;
     let isOnScreen = true;
+    // Motion off: the dots hold still, redrawn only when the canvas is resized.
+    let isFrozen = getMotion() === "off";
 
     const draw = (now: number) => {
       ctx.clearRect(0, 0, width, height);
@@ -93,19 +96,29 @@ export function useIntroField(
           colors.accent,
         );
       } else {
-        particles = stepField(
-          particles,
-          { width, floor },
-          pointerRef.current,
-          Math.random,
-        );
-        drawField(ctx, particles, pointerRef.current, colors);
+        if (!isFrozen) {
+          particles = stepField(
+            particles,
+            { width, floor },
+            pointerRef.current,
+            Math.random,
+          );
+        }
+        drawField(ctx, particles, isFrozen ? null : pointerRef.current, colors);
       }
-      frame = isOnScreen ? requestAnimationFrame(draw) : 0;
+      frame = isOnScreen && !isFrozen ? requestAnimationFrame(draw) : 0;
     };
     frame = requestAnimationFrame(draw);
 
-    const resizer = new ResizeObserver(resize);
+    const unsubscribe = subscribeMotion(() => {
+      isFrozen = getMotion() === "off";
+      if (!isFrozen && isOnScreen && !frame)
+        frame = requestAnimationFrame(draw);
+    });
+    const resizer = new ResizeObserver(() => {
+      resize();
+      if (isFrozen) draw(performance.now());
+    });
     resizer.observe(section);
     const watcher = new IntersectionObserver(([entry]) => {
       isOnScreen = entry.isIntersecting;
@@ -114,6 +127,7 @@ export function useIntroField(
     watcher.observe(section);
 
     return () => {
+      unsubscribe();
       cancelAnimationFrame(frame);
       resizer.disconnect();
       watcher.disconnect();

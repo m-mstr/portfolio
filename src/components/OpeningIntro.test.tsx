@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
 import { OPENING } from "@/content/opening";
 import { INTRO, introTimeline } from "@/lib/introTimeline";
+import { setMotion } from "@/lib/motion";
 
 import { OpeningIntro } from "./OpeningIntro";
 
@@ -36,6 +37,8 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
   delete html.dataset.intro;
+  delete html.dataset.motion;
+  localStorage.clear();
 });
 
 describe("OpeningIntro without the intro", () => {
@@ -160,6 +163,15 @@ describe("OpeningIntro playing", () => {
     fireEvent.scroll(window);
 
     expect(html.dataset.intro).toBe("done");
+  });
+
+  test("ends the intro when motion is turned off", () => {
+    renderIntro();
+
+    act(() => setMotion("off"));
+
+    expect(html.dataset.intro).toBe("done");
+    expect(shownRows()).toBe(3);
   });
 
   test("stops its timers when it goes away", () => {

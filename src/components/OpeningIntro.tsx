@@ -12,6 +12,7 @@ import {
 
 import { OPENING } from "@/content/opening";
 import { introTimeline } from "@/lib/introTimeline";
+import { getMotion, subscribeMotion } from "@/lib/motion";
 import type { Point } from "@/lib/pointField";
 
 import { RESULT_ROWS, Terminal } from "./Terminal";
@@ -156,14 +157,19 @@ export function OpeningIntro({ copy, chart }: Props) {
     return () => window.removeEventListener("resize", place);
   }, [stage, isPlaying]);
 
-  // Any key, a scroll, or a click anywhere in the hero skips. The Skip button is the labelled way.
+  // Any key, a scroll, a click anywhere in the hero, or turning motion off skips.
+  // The Skip button is the labelled way.
   useEffect(() => {
     const section = sectionRef.current;
     if (!isPlaying || !section) return;
     window.addEventListener("keydown", finish);
     window.addEventListener("scroll", finish);
     section.addEventListener("click", finish);
+    const unsubscribe = subscribeMotion(() => {
+      if (getMotion() === "off") finish();
+    });
     return () => {
+      unsubscribe();
       window.removeEventListener("keydown", finish);
       window.removeEventListener("scroll", finish);
       section.removeEventListener("click", finish);

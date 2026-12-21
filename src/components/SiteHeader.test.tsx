@@ -26,6 +26,12 @@ describe("SiteHeader", () => {
     }
   });
 
+  test("has the motion switch", () => {
+    render(<SiteHeader />);
+
+    expect(screen.getByRole("switch", { name: /motion/i })).toBeTruthy();
+  });
+
   test("links to the GitHub and LinkedIn profiles", () => {
     render(<SiteHeader />);
 

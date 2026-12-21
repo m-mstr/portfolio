@@ -103,6 +103,13 @@ body {
   }
 }
 
+/* Nothing to pause when the system already reduces motion. */
+@media (prefers-reduced-motion: reduce) {
+  [data-motion-toggle] {
+    display: none;
+  }
+}
+
 /* Follows the pointer: --mx and --my are set by OpeningIntro.tsx. */
 [data-opening] {
   background: radial-gradient(
@@ -131,7 +138,7 @@ body {
 /* data-intro on <html>: "pending" from INTRO_SCRIPT (src/lib/introScript.ts), then typing,
    result, chart and done from OpeningIntro.tsx. Without it, everything shows at once. */
 @media screen and (prefers-reduced-motion: no-preference) {
-  [data-cursor="blink"] {
+  html:not([data-motion="off"]) [data-cursor="blink"] {
     animation: intro-blink 1s steps(1) infinite;
   }
 

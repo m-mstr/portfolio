@@ -12,6 +12,8 @@ function run(path: string, motionAllowed: boolean) {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  localStorage.clear();
+  delete html.dataset.motion;
   window.history.replaceState(null, "", "/");
   delete html.dataset.intro;
 });
@@ -39,6 +41,26 @@ describe("INTRO_SCRIPT", () => {
     run("/missing", true);
 
     expect(html.dataset.intro).toBeUndefined();
+  });
+
+  test("marks motion off and skips the intro when the visitor turned motion off", () => {
+    localStorage.setItem("motion", "off");
+
+    run("/", true);
+
+    expect(html.dataset.motion).toBe("off");
+    expect(html.dataset.intro).toBeUndefined();
+  });
+
+  test("still asks for the intro when the browser blocks storage", () => {
+    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+      throw new Error("blocked");
+    });
+
+    run("/", true);
+
+    expect(html.dataset.intro).toBe("pending");
+    vi.restoreAllMocks();
   });
 
   test("never throws, even without matchMedia", () => {

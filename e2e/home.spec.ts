@@ -561,3 +561,57 @@ test.describe("Opening intro", () => {
     expect(results.violations).toEqual([]);
   });
 });
+
+test.describe("Motion switch", () => {
+  test.use({ reducedMotion: "no-preference" });
+
+  const canvasImage = (page: Page) =>
+    page
+      .locator("[data-opening] canvas")
+      .evaluate((c) => (c as HTMLCanvasElement).toDataURL());
+
+  test("freezes the point field and the cursor, and is remembered", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await skipIntro(page);
+    const toggle = page.getByRole("switch", { name: /motion/i });
+
+    await toggle.click();
+
+    await expect(toggle).toHaveAttribute("aria-checked", "false");
+    const before = await canvasImage(page);
+    await page.waitForTimeout(500);
+    expect(await canvasImage(page)).toBe(before);
+    expect(
+      await page
+        .locator("[data-cursor]")
+        .evaluate((el) => getComputedStyle(el).animationName),
+    ).toBe("none");
+
+    await page.reload();
+
+    await expect(page.locator("html")).toHaveAttribute("data-motion", "off");
+    await expect(page.locator("html")).not.toHaveAttribute("data-intro", /.*/);
+    await expect(toggle).toHaveAttribute("aria-checked", "false");
+  });
+
+  test("turning motion off during the intro ends it", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator("html")).toHaveAttribute("data-intro", PLAYING);
+
+    await page
+      .getByRole("switch", { name: /motion/i })
+      .evaluate((el) => (el as HTMLButtonElement).click());
+
+    await expect(page.locator("html")).toHaveAttribute("data-intro", "done");
+  });
+});
+
+test("hides the motion switch when the system already reduces motion", async ({
+  page,
+}) => {
+  await page.goto("/");
+
+  await expect(page.getByRole("switch", { name: /motion/i })).toBeHidden();
+});
