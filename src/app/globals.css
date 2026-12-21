@@ -180,6 +180,13 @@ body {
     translate: 0 28px;
   }
 
+  /* Hidden links must not catch the click that skips. Not while pending, as for the header. */
+  html[data-intro]:not([data-intro="done"], [data-intro="pending"])
+    [data-intro-copy]
+    > * {
+    pointer-events: none;
+  }
+
   html[data-intro] [data-intro-copy] > :nth-child(2) {
     transition-delay: 110ms;
   }

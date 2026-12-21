@@ -51,6 +51,33 @@ describe("OpeningIntro without the intro", () => {
     expect(screen.queryByRole("button", { name: /skip intro/i })).toBeNull();
   });
 
+  test("starts the point field when motion is turned back on", () => {
+    html.dataset.motion = "off";
+    renderIntro();
+
+    act(() => setMotion("on"));
+
+    expect(html.dataset.intro).toBe("done");
+  });
+
+  test("changes nothing when motion is turned off on the static hero", () => {
+    renderIntro();
+
+    act(() => setMotion("off"));
+
+    expect(html.dataset.intro).toBeUndefined();
+  });
+
+  test("keeps the static hero when motion is turned on but the system reduces motion", () => {
+    html.dataset.motion = "off";
+    motion(true);
+    renderIntro();
+
+    act(() => setMotion("on"));
+
+    expect(html.dataset.intro).toBeUndefined();
+  });
+
   test("shows the finished terminal when the system asks for reduced motion", () => {
     html.dataset.intro = "pending";
     motion(true);

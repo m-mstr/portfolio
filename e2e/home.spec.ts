@@ -418,6 +418,12 @@ test.describe("Opening intro", () => {
     await expect(
       page.getByRole("button", { name: "Skip intro" }),
     ).toBeVisible();
+    // Hidden links must not catch the click that skips the intro.
+    expect(
+      await page
+        .getByRole("link", { name: /see my work/i })
+        .evaluate((el) => getComputedStyle(el.parentElement!).pointerEvents),
+    ).toBe("none");
   });
 
   test("plays through to the hero and the point field", async ({ page }) => {
@@ -594,6 +600,12 @@ test.describe("Motion switch", () => {
     await expect(page.locator("html")).toHaveAttribute("data-motion", "off");
     await expect(page.locator("html")).not.toHaveAttribute("data-intro", /.*/);
     await expect(toggle).toHaveAttribute("aria-checked", "false");
+
+    const still = await canvasImage(page);
+    await toggle.click();
+
+    await expect(page.locator("html")).toHaveAttribute("data-intro", "done");
+    await expect.poll(() => canvasImage(page)).not.toBe(still);
   });
 
   test("turning motion off during the intro ends it", async ({ page }) => {

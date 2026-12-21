@@ -157,24 +157,33 @@ export function OpeningIntro({ copy, chart }: Props) {
     return () => window.removeEventListener("resize", place);
   }, [stage, isPlaying]);
 
-  // Any key, a scroll, a click anywhere in the hero, or turning motion off skips.
-  // The Skip button is the labelled way.
+  // Any key, a scroll, or a click anywhere in the hero skips. The Skip button is the labelled way.
   useEffect(() => {
     const section = sectionRef.current;
     if (!isPlaying || !section) return;
     window.addEventListener("keydown", finish);
     window.addEventListener("scroll", finish);
     section.addEventListener("click", finish);
-    const unsubscribe = subscribeMotion(() => {
-      if (getMotion() === "off") finish();
-    });
     return () => {
-      unsubscribe();
       window.removeEventListener("keydown", finish);
       window.removeEventListener("scroll", finish);
       section.removeEventListener("click", finish);
     };
   }, [isPlaying, finish]);
+
+  // Off ends a playing intro; on starts the field over a static hero, unless the system reduces motion.
+  useEffect(
+    () =>
+      subscribeMotion(() => {
+        const shouldFinish =
+          getMotion() === "off"
+            ? isPlaying
+            : stage === "static" &&
+              !matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (shouldFinish) finish();
+      }),
+    [stage, isPlaying, finish],
+  );
 
   useIntroField(
     stage === "chart" || stage === "done" ? stage : null,
