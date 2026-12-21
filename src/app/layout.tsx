@@ -4,6 +4,7 @@ import localFont from "next/font/local";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SITE } from "@/content/site";
+import { INTRO_SCRIPT } from "@/lib/introScript";
 
 import "./globals.css";
 
@@ -41,10 +42,15 @@ async function getCurrentYear(): Promise<number> {
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
+    // The intro script sets data-intro on <html> before React loads.
     <html
       lang="en"
       className={`${adwaitaSans.variable} ${jetbrainsMono.variable} h-full antialiased`}
+      suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: INTRO_SCRIPT }} />
+      </head>
       <body className="flex min-h-full flex-col">
         <a
           href="#main"

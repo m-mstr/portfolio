@@ -2,6 +2,8 @@ import Link from "next/link";
 
 import { SECTIONS, SITE } from "@/content/site";
 
+import { MotionToggle } from "./MotionToggle";
+
 const LINK =
   "rounded-sm text-muted transition-colors hover:text-accent focus-visible:text-accent";
 
@@ -16,27 +18,30 @@ export function SiteHeader() {
         >
           {SITE.name}
         </Link>
-        <nav aria-label="Main">
-          <ul className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
-            {SECTIONS.map((section) => (
-              <li key={section.id}>
-                <Link href={`/#${section.id}`} className={LINK}>
-                  {section.label}
-                </Link>
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+          <nav aria-label="Main">
+            <ul className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
+              {SECTIONS.map((section) => (
+                <li key={section.id}>
+                  <Link href={`/#${section.id}`} className={LINK}>
+                    {section.label}
+                  </Link>
+                </li>
+              ))}
+              <li>
+                <a href={SITE.links.github} className={LINK}>
+                  GitHub
+                </a>
               </li>
-            ))}
-            <li>
-              <a href={SITE.links.github} className={LINK}>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href={SITE.links.linkedin} className={LINK}>
-                LinkedIn
-              </a>
-            </li>
-          </ul>
-        </nav>
+              <li>
+                <a href={SITE.links.linkedin} className={LINK}>
+                  LinkedIn
+                </a>
+              </li>
+            </ul>
+          </nav>
+          <MotionToggle />
+        </div>
       </div>
     </header>
   );

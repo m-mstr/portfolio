@@ -1,0 +1,86 @@
+import { FIELD, links, type Particle, type Point } from "./pointField";
+
+export interface FieldColors {
+  readonly accent: string;
+  readonly dot: string;
+}
+
+// Each dot fades and drops in over this many dots' worth of progress.
+const FADE_SPAN = 6;
+const DROP_PX = 14;
+const CHART_DOT_RADIUS = 2.5;
+const FIELD_DOT_RADIUS = 1.8;
+const LINK_ALPHA = 0.35;
+const POINTER_ALPHA = 0.7;
+
+/** `progress` runs 0 to 1 as the chart draws left to right. */
+export function drawChart(
+  ctx: CanvasRenderingContext2D,
+  points: readonly Point[],
+  progress: number,
+  color: string,
+): void {
+  const reached = progress * points.length;
+  const shown = Math.min(points.length, Math.floor(reached));
+  ctx.strokeStyle = color;
+  ctx.fillStyle = color;
+  ctx.lineWidth = 2;
+  ctx.lineJoin = "round";
+  ctx.beginPath();
+  for (let i = 0; i < shown; i++) {
+    if (i === 0) ctx.moveTo(points[i].x, points[i].y);
+    else ctx.lineTo(points[i].x, points[i].y);
+  }
+  ctx.stroke();
+  for (let i = 0; i < shown; i++) {
+    const fade = Math.min(1, (reached - i) / FADE_SPAN);
+    ctx.globalAlpha = fade;
+    ctx.beginPath();
+    ctx.arc(
+      points[i].x,
+      points[i].y - (1 - fade) * DROP_PX,
+      CHART_DOT_RADIUS,
+      0,
+      Math.PI * 2,
+    );
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
+function line(ctx: CanvasRenderingContext2D, a: Point, b: Point): void {
+  ctx.beginPath();
+  ctx.moveTo(a.x, a.y);
+  ctx.lineTo(b.x, b.y);
+  ctx.stroke();
+}
+
+export function drawField(
+  ctx: CanvasRenderingContext2D,
+  particles: readonly Particle[],
+  pointer: Point | null,
+  colors: FieldColors,
+): void {
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = colors.dot;
+  for (const { a, b, strength } of links(particles, FIELD.linkDistance)) {
+    ctx.globalAlpha = strength * LINK_ALPHA;
+    line(ctx, particles[a], particles[b]);
+  }
+  if (pointer) {
+    ctx.strokeStyle = colors.accent;
+    for (const p of particles) {
+      const d = Math.hypot(pointer.x - p.x, pointer.y - p.y);
+      if (d >= FIELD.pointerDistance) continue;
+      ctx.globalAlpha = (1 - d / FIELD.pointerDistance) * POINTER_ALPHA;
+      line(ctx, p, pointer);
+    }
+  }
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = colors.dot;
+  for (const p of particles) {
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, FIELD_DOT_RADIUS, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
