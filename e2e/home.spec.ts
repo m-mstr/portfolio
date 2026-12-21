@@ -471,6 +471,21 @@ test.describe("Opening intro", () => {
     await expect.poll(() => opacity(page, "h1")).toBe("1");
   });
 
+  test("skips to the hero on a click where the hidden header is", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const html = page.locator("html");
+    await expect(html).toHaveAttribute("data-intro", PLAYING);
+    const box = await page
+      .getByRole("link", { name: "Projects" })
+      .boundingBox();
+
+    await page.mouse.click(box!.x + box!.width / 2, box!.y + box!.height / 2);
+
+    await expect(html).toHaveAttribute("data-intro", "done");
+  });
+
   test("never shifts the layout while it plays", async ({ page }) => {
     test.slow();
     await page.goto("/");

@@ -157,17 +157,17 @@ export function OpeningIntro({ copy, chart }: Props) {
     return () => window.removeEventListener("resize", place);
   }, [stage, isPlaying]);
 
-  // Any key, a scroll, or a click anywhere in the hero skips. The Skip button is the labelled way.
+  // Any key, a scroll, or a click anywhere (the hidden header included) skips.
+  // The Skip button is the labelled way.
   useEffect(() => {
-    const section = sectionRef.current;
-    if (!isPlaying || !section) return;
+    if (!isPlaying) return;
     window.addEventListener("keydown", finish);
     window.addEventListener("scroll", finish);
-    section.addEventListener("click", finish);
+    document.addEventListener("click", finish);
     return () => {
       window.removeEventListener("keydown", finish);
       window.removeEventListener("scroll", finish);
-      section.removeEventListener("click", finish);
+      document.removeEventListener("click", finish);
     };
   }, [isPlaying, finish]);
 

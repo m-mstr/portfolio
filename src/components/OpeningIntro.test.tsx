@@ -161,6 +161,14 @@ describe("OpeningIntro playing", () => {
     expect(shownRows()).toBe(3);
   });
 
+  test("skips to the end on a click outside the hero, like on the hidden header", () => {
+    renderIntro();
+
+    fireEvent.click(document.body);
+
+    expect(html.dataset.intro).toBe("done");
+  });
+
   test("skips to the end from the skip button", () => {
     renderIntro();
 
