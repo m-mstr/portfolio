@@ -10,16 +10,16 @@ export const SITE = {
   },
 } as const;
 
+export type SectionId = "projects" | "experience" | "skills" | "contact";
+
 export interface Section {
   /** The section's HTML id, used in links like "/#projects". */
-  readonly id: string;
+  readonly id: SectionId;
   /** The section heading, also used as its menu label. */
   readonly label: string;
 }
 
-// Home page sections, in page order. The header menu lists exactly these,
-// and the page renders each one (as a placeholder until its phase fills it
-// in). Add a section here only when it is ready to appear on the page.
+// In page order; the header menu and the page both use this list.
 export const SECTIONS: readonly Section[] = [
   { id: "projects", label: "Projects" },
   { id: "experience", label: "Experience" },

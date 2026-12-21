@@ -1,0 +1,62 @@
+import { render, screen, within } from "@testing-library/react";
+import { describe, expect, test } from "vitest";
+
+import type { Project } from "@/content/projects";
+
+import { ProjectsGrid } from "./ProjectsGrid";
+
+const PROJECTS: Project[] = [
+  {
+    title: "First project",
+    summary: "What the first project is.",
+    details: ["Built one thing.", "Built another thing."],
+    stack: ["Tool A", "Tool B"],
+    links: [],
+  },
+  {
+    title: "Second project",
+    summary: "What the second project is.",
+    details: ["A detail."],
+    stack: ["Tool C"],
+    links: [{ label: "Source", href: "https://example.com/second" }],
+  },
+];
+
+describe("ProjectsGrid", () => {
+  test("shows every project as its own titled tile", () => {
+    render(<ProjectsGrid projects={PROJECTS} />);
+
+    const titles = screen.getAllByRole("heading", { level: 3 });
+    expect(titles.map((title) => title.textContent)).toEqual([
+      "First project",
+      "Second project",
+    ]);
+    expect(screen.getAllByRole("article")).toHaveLength(2);
+  });
+
+  test("marks only the first project as featured", () => {
+    render(<ProjectsGrid projects={PROJECTS} />);
+
+    const [first, second] = screen.getAllByRole("article");
+    expect(within(first).getByText("Featured")).toBeTruthy();
+    expect(within(second).queryByText("Featured")).toBeNull();
+  });
+
+  test("lists each project's summary, details and tools", () => {
+    render(<ProjectsGrid projects={PROJECTS} />);
+
+    const first = screen.getAllByRole("article")[0];
+    expect(within(first).getByText("What the first project is.")).toBeTruthy();
+    expect(within(first).getByText("Built another thing.")).toBeTruthy();
+    const tools = within(first).getByRole("list", { name: "Tools" });
+    expect(within(tools).getAllByRole("listitem")).toHaveLength(2);
+  });
+
+  test("links to each project's pages", () => {
+    render(<ProjectsGrid projects={PROJECTS} />);
+
+    const second = screen.getAllByRole("article")[1];
+    const link = within(second).getByRole("link", { name: /Source/ });
+    expect(link.getAttribute("href")).toBe("https://example.com/second");
+  });
+});
