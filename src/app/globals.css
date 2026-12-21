@@ -1,12 +1,6 @@
 @import "tailwindcss";
 
-/*
- * Color palette. Light is the default; dark applies when the visitor's
- * system is set to dark mode. Every text color here passes WCAG AA
- * contrast on page and tile in its mode (on-highlight on highlight too).
- * --line is a faint decorative divider: never use it as the only visible
- * edge of a button or input (WCAG 1.4.11 needs 3:1 for those).
- */
+/* --line is decorative: never a button's or input's only edge (those need 3:1). */
 :root {
   color-scheme: light dark;
 
@@ -32,7 +26,6 @@
   }
 }
 
-/* Expose the palette and fonts to Tailwind (bg-page, text-accent, font-mono, ...). */
 @theme inline {
   --color-page: var(--page);
   --color-tile: var(--tile);
@@ -46,10 +39,7 @@
   --font-mono: var(--font-jetbrains-mono);
 }
 
-/*
- * Keep anchor jumps and keyboard focus clear of the sticky header
- * (it can wrap to three rows on phones).
- */
+/* Clears the sticky header, which can wrap to three rows on phones. */
 html {
   scroll-padding-top: 7rem;
 }
@@ -57,4 +47,41 @@ html {
 body {
   background: var(--page);
   color: var(--ink);
+}
+
+/* data-reveal and data-reveal-from are set by RevealOnScroll.tsx. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  /* Mask is 3x tile height: opaque, soft edge, transparent. Sliding it wipes the tile in;
+     the tile slides the same way. */
+  .reveal[data-reveal] {
+    mask-image: linear-gradient(to bottom, #000 33%, transparent 66%);
+    mask-size: 100% 300%;
+  }
+
+  .reveal[data-reveal][data-reveal-from="above"] {
+    mask-image: linear-gradient(to top, #000 33%, transparent 66%);
+  }
+
+  .reveal[data-reveal="hidden"] {
+    pointer-events: none;
+    mask-position: 0 100%;
+    translate: 0 -2rem;
+  }
+
+  .reveal[data-reveal="hidden"][data-reveal-from="above"] {
+    mask-position: 0 0;
+    translate: 0 2rem;
+  }
+
+  .reveal[data-reveal="shown"] {
+    mask-position: 0 0;
+    transition:
+      mask-position 900ms ease-out,
+      translate 900ms ease-out;
+    transition-delay: calc(var(--reveal-step, 0) * 150ms);
+  }
+
+  .reveal[data-reveal="shown"][data-reveal-from="above"] {
+    mask-position: 0 100%;
+  }
 }

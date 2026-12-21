@@ -6,10 +6,7 @@ import { SITE } from "@/content/site";
 const BUTTON =
   "inline-flex items-center rounded-md border border-transparent px-5 py-2.5 font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
-/**
- * The first thing visitors see. A simple placeholder for now: the animated
- * opening will replace this component without changing the rest of the page.
- */
+/** Placeholder until the animated opening replaces it. */
 export function Opening() {
   return (
     <section className="py-24">

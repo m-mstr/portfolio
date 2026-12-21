@@ -1,5 +1,4 @@
-# Runs every check on each pull request and on every push to main.
-# A pull request can only be merged when this passes (see branch protection).
+# Required check in branch protection.
 name: CI
 
 on:
@@ -7,12 +6,10 @@ on:
   push:
     branches: [main]
 
-# Least privilege: the workflow can read the code and nothing else.
 permissions:
   contents: read
 
-# If a new commit is pushed to a pull request while checks are still running,
-# cancel the old run. Runs on main always finish, so every merge gets a result.
+# Cancel superseded PR runs; main runs always finish.
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -20,33 +17,28 @@ concurrency:
 jobs:
   checks:
     name: Lint, type-check and test
-    # A fixed Ubuntu version, so runs don't change when GitHub updates "latest".
+    # Pinned, not latest, so runs don't drift.
     runs-on: ubuntu-24.04
     timeout-minutes: 15
 
     steps:
-      # Actions are pinned to an exact commit (the long hash), not a tag that
-      # could be moved. The comment says which release that commit is.
+      # Actions pinned to commit hashes; the trailing comment names the release.
       - name: Check out the code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # Don't leave the access token in the checkout; no step needs it.
+          # No step needs the token.
           persist-credentials: false
 
       - name: Install pnpm
-        # Reads the pnpm version from "packageManager" in package.json.
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Install Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
-          # Reuse downloaded packages between runs, keyed on pnpm-lock.yaml.
           cache: pnpm
 
       - name: Install dependencies
-        # Exactly what the lockfile says; fails instead of changing it.
-        # The supply-chain rules in pnpm-workspace.yaml apply here too.
         run: pnpm install --frozen-lockfile
 
       - name: Check formatting
@@ -62,11 +54,9 @@ jobs:
         run: pnpm test
 
       - name: Install the Playwright browser
-        # Chromium plus the system libraries it needs on Ubuntu.
         run: pnpm exec playwright install --with-deps chromium
 
       - name: Browser and accessibility tests
-        # Builds the production site, starts it, then runs e2e/.
         run: pnpm test:e2e
 
       - name: Save test recordings if anything failed
@@ -80,8 +70,7 @@ jobs:
 
   lighthouse:
     name: Lighthouse
-    # A separate job runs in parallel with the checks above on its own runner.
-    # It uses the runner's preinstalled Google Chrome.
+    # Uses the runner's preinstalled Chrome.
     runs-on: ubuntu-24.04
     timeout-minutes: 15
 
@@ -107,14 +96,11 @@ jobs:
         run: pnpm build
 
       - name: Run Lighthouse
-        # Settings in lighthouserc.json: starts the built site, loads the home
-        # page 5 times, fails if any category's median (middle) score of the 5
-        # runs is below 95.
+        # lighthouserc.json: 5 runs; fails if any category's median is below 95.
         run: pnpm exec lhci autorun
 
       - name: Save the Lighthouse reports
-        # Always, so a failing score can be inspected. Download from the run's
-        # Summary page; open the .html files in a browser.
+        # Always, so failing reports can be inspected.
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

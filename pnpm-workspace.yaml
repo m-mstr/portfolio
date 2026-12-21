@@ -1,11 +1,10 @@
-# Supply-chain settings. Docs: https://pnpm.io/supply-chain-security
+# https://pnpm.io/supply-chain-security
 
-# Only install package versions published at least 7 days ago (in minutes).
+# 7 days, in minutes.
 minimumReleaseAge: 10080
 
-# Reviewed exceptions, exact versions only. Next.js 16.5.2 (2026-12-15) is a
-# security release fixing 5 high + 3 moderate advisories in 16.5.1; it has
-# signed provenance. Remove these on or after 2026-12-22 (7 days old).
+# Next.js 16.5.2: security release (2026-12-15), signed provenance.
+# Remove on or after 2026-12-22.
 minimumReleaseAgeExclude:
   - next@16.5.2
   - eslint-config-next@16.5.2
@@ -20,22 +19,17 @@ minimumReleaseAgeExclude:
   - "@next/swc-win32-arm64-msvc@16.5.2"
   - "@next/swc-win32-x64-msvc@16.5.2"
 
-# Fail the install if a package's new release is less trusted than earlier ones.
 trustPolicy: no-downgrade
 
-# Reviewed exceptions, one exact version each, with the reason.
 trustPolicyExclude:
-  # Published 2024-11-13 by the long-time maintainer, before the project
-  # adopted provenance; later 7.x releases have it. Not a takeover.
+  # 2024-11-13 release by the long-time maintainer, before provenance was adopted.
   - undici-types@6.21.0
-  # Needed by Lighthouse CI (via puppeteer-core 26.1.0, which has provenance
-  # and pins this exact version). Since 2026-09-30 releases come from Google's
-  # chrome-devtools-npm account without provenance (moved into Chrome's
-  # release process). Reviewed 2026-12-20: google.com maintainer, same repo,
-  # registry-signed, no install scripts. Installed locally, but only run in CI.
+  # Pinned by puppeteer-core 26.1.0 (Lighthouse CI). Google publishes it without
+  # provenance since 2026-09-30. Reviewed 2026-12-20: same repo, registry-signed,
+  # no install scripts. Only run in CI.
   - chromium-bidi@157.0.8090-0
 
-# Dependency install scripts run only if approved here (true = allowed).
+# Install scripts run only if true here.
 allowBuilds:
   sharp: false
   unrs-resolver: false

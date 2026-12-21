@@ -3,7 +3,6 @@ import { SITE } from "@/content/site";
 const LINK = "rounded-sm transition-colors hover:text-accent";
 
 interface SiteFooterProps {
-  /** Year shown in the copyright line. */
   year: number;
 }
 

@@ -1,27 +1,38 @@
+import type { ReactNode } from "react";
+
 import { Opening } from "@/components/Opening";
-import { SECTIONS } from "@/content/site";
+import { RevealOnScroll } from "@/components/RevealOnScroll";
+import { ContactPanel } from "@/components/sections/ContactPanel";
+import { ExperienceList } from "@/components/sections/ExperienceList";
+import { PageSection } from "@/components/sections/PageSection";
+import { ProjectsGrid } from "@/components/sections/ProjectsGrid";
+import { SkillsGrid } from "@/components/sections/SkillsGrid";
+import { CONTACT } from "@/content/contact";
+import { EXPERIENCE } from "@/content/experience";
+import { PROJECTS } from "@/content/projects";
+import { SECTIONS, type SectionId } from "@/content/site";
+import { SKILL_GROUPS } from "@/content/skills";
+
+// Record<SectionId>: the build fails if a section has no content.
+const SECTION_CONTENT: Record<SectionId, ReactNode> = {
+  projects: <ProjectsGrid projects={PROJECTS} />,
+  experience: <ExperienceList jobs={EXPERIENCE} />,
+  skills: <SkillsGrid groups={SKILL_GROUPS} />,
+  contact: <ContactPanel heading={CONTACT.heading} message={CONTACT.message} />,
+};
 
 export default function Home() {
   return (
     <div className="mx-auto max-w-5xl px-5">
       <Opening />
 
-      {SECTIONS.map((section) => (
-        <section
-          key={section.id}
-          id={section.id}
-          aria-labelledby={`${section.id}-heading`}
-          className="border-t border-line py-16"
-        >
-          <h2
-            id={`${section.id}-heading`}
-            className="text-2xl font-semibold tracking-tight text-ink"
-          >
-            {section.label}
-          </h2>
-          <p className="mt-3 text-muted">In progress.</p>
-        </section>
+      {SECTIONS.map((section, index) => (
+        <PageSection key={section.id} section={section} number={index + 1}>
+          {SECTION_CONTENT[section.id]}
+        </PageSection>
       ))}
+
+      <RevealOnScroll />
     </div>
   );
 }
