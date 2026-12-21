@@ -25,6 +25,8 @@ const TERMINAL_SCALE = 1.08;
 const TERMINAL_PAD_PX = 18;
 // Where the terminal sits while centred, as a share of the visible hero height.
 const CENTER_SHARE = 0.45;
+// The CSS failsafe shows the page at 12s; starting after that would hide it again.
+const LATEST_START_MS = 11_000;
 
 type Props = {
   /** Location, name, tagline and link: rises in when the intro ends. */
@@ -68,7 +70,9 @@ export function OpeningIntro({ copy, chart }: Props) {
     const html = document.documentElement;
     shouldPlayRef.current ??=
       html.dataset.intro === "pending" &&
-      !matchMedia("(prefers-reduced-motion: reduce)").matches;
+      !matchMedia("(prefers-reduced-motion: reduce)").matches &&
+      performance.now() < LATEST_START_MS &&
+      window.scrollY === 0;
     if (!shouldPlayRef.current) {
       delete html.dataset.intro;
       return;
@@ -152,14 +156,16 @@ export function OpeningIntro({ copy, chart }: Props) {
     return () => window.removeEventListener("resize", place);
   }, [stage, isPlaying]);
 
-  // Any key, or a click anywhere in the hero, skips. The Skip button is the labelled way.
+  // Any key, a scroll, or a click anywhere in the hero skips. The Skip button is the labelled way.
   useEffect(() => {
     const section = sectionRef.current;
     if (!isPlaying || !section) return;
     window.addEventListener("keydown", finish);
+    window.addEventListener("scroll", finish);
     section.addEventListener("click", finish);
     return () => {
       window.removeEventListener("keydown", finish);
+      window.removeEventListener("scroll", finish);
       section.removeEventListener("click", finish);
     };
   }, [isPlaying, finish]);

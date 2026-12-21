@@ -139,6 +139,29 @@ describe("OpeningIntro playing", () => {
     expect(html.dataset.intro).toBe("done");
   });
 
+  test("skips the intro when the page has been loading longer than the 12s failsafe", () => {
+    vi.spyOn(performance, "now").mockReturnValue(11_500);
+    renderIntro();
+
+    expect(html.dataset.intro).toBeUndefined();
+    expect(shownRows()).toBe(3);
+  });
+
+  test("skips the intro when the page opens scrolled down", () => {
+    vi.spyOn(window, "scrollY", "get").mockReturnValue(400);
+    renderIntro();
+
+    expect(html.dataset.intro).toBeUndefined();
+  });
+
+  test("ends the intro when the visitor scrolls", () => {
+    renderIntro();
+
+    fireEvent.scroll(window);
+
+    expect(html.dataset.intro).toBe("done");
+  });
+
   test("stops its timers when it goes away", () => {
     const { unmount } = renderIntro();
 

@@ -29,6 +29,12 @@ describe("INTRO_SCRIPT", () => {
     expect(html.dataset.intro).toBeUndefined();
   });
 
+  test("leaves the page alone when it opens at a section link", () => {
+    run("/#projects", true);
+
+    expect(html.dataset.intro).toBeUndefined();
+  });
+
   test("leaves other pages alone", () => {
     run("/missing", true);
 
