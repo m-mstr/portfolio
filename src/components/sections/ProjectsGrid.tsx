@@ -21,7 +21,7 @@ export function ProjectsGrid({ projects }: ProjectsGridProps) {
             <div className="flex flex-col gap-4">
               <div className="flex flex-col gap-3">
                 {isFeatured && <p className={LABEL}>Featured</p>}
-                <h3 className="text-2xl font-semibold text-ink">
+                <h3 className="text-2xl font-semibold text-ink max-sm:text-xl">
                   {project.title}
                 </h3>
                 <p className="text-muted">{project.summary}</p>

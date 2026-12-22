@@ -1,6 +1,8 @@
 import type { CSSProperties, ReactNode } from "react";
 
-export const TILE = "reveal rounded-2xl border border-line bg-tile p-6";
+// Phones: 15px card text (16px stays for the page's main text) and a little less padding.
+export const TILE =
+  "reveal rounded-2xl border border-line bg-tile p-6 max-sm:p-5 max-sm:text-[15px]";
 
 /** 0 = left tile in a row, 1 = right (reveals later). */
 export function revealStep(step: 0 | 1): CSSProperties {
