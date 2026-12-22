@@ -1,6 +1,13 @@
 import { describe, expect, test } from "vitest";
 
-import { advanceCycle, CYCLE, gatherPoints, startCycle } from "./fieldCycle";
+import {
+  advanceCycle,
+  CYCLE,
+  gatherPoints,
+  glideHome,
+  offsetsBetween,
+  startCycle,
+} from "./fieldCycle";
 
 function run(state: ReturnType<typeof startCycle>, ms: number) {
   const entered: string[] = [];
@@ -60,5 +67,43 @@ describe("gatherPoints", () => {
 
   test("the gathered points are still, so the burst starts clean", () => {
     expect(gatherPoints(from, to, 1)[0]).toMatchObject({ vx: 0, vy: 0 });
+  });
+});
+
+describe("glideHome", () => {
+  const home = [
+    { x: 100, y: 500, vx: 1, vy: -1 },
+    { x: 200, y: 520, vx: 0, vy: 2 },
+  ];
+  const lifted = [
+    { x: 100, y: 300 },
+    { x: 210, y: 360 },
+  ];
+  const offsets = offsetsBetween(lifted, home);
+
+  test("starts each star where the intro's stretched chart showed it", () => {
+    const drawn = glideHome(home, offsets, 0);
+
+    expect(drawn.map(({ x, y }) => ({ x, y }))).toEqual(lifted);
+  });
+
+  test("ends each star at its own place in the box", () => {
+    expect(glideHome(home, offsets, 1)).toEqual(home);
+    expect(glideHome(home, offsets, 2)).toEqual(home);
+  });
+
+  test("eases: slow at both ends, halfway at the midpoint", () => {
+    const at = (t: number) => glideHome(home, offsets, t)[0].y;
+
+    expect(at(0.5)).toBeCloseTo(400);
+    expect(at(0.1) - at(0)).toBeLessThan(at(0.55) - at(0.45));
+  });
+
+  test("returns new stars and leaves the input untouched", () => {
+    const before = structuredClone(home);
+
+    glideHome(home, offsets, 0.3);
+
+    expect(home).toEqual(before);
   });
 });

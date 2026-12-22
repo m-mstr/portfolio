@@ -66,3 +66,25 @@ export function gatherPoints(
     vy: 0,
   }));
 }
+
+/** How far each star's start (the intro's stretched chart) sits from its place in the box. */
+export function offsetsBetween(
+  from: readonly Point[],
+  to: readonly Point[],
+): Point[] {
+  return from.map((p, i) => ({ x: p.x - to[i].x, y: p.y - to[i].y }));
+}
+
+/** Stars drawn shifted by their offsets, which ease to nothing as `t` runs 0 to 1. */
+export function glideHome(
+  particles: readonly Particle[],
+  offsets: readonly Point[],
+  t: number,
+): Particle[] {
+  const left = 1 - easeInOut(Math.min(1, Math.max(0, t)));
+  return particles.map((p, i) => ({
+    ...p,
+    x: p.x + offsets[i].x * left,
+    y: p.y + offsets[i].y * left,
+  }));
+}

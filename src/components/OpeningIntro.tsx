@@ -16,7 +16,7 @@ import { getMotion, subscribeMotion } from "@/lib/motion";
 import type { Point } from "@/lib/pointField";
 
 import { RESULT_ROWS, Terminal } from "./Terminal";
-import { useIntroField } from "./useIntroField";
+import { type FieldStart, useIntroField } from "./useIntroField";
 
 // "static" is the finished hero with no intro: the server render, reduced motion, no JavaScript.
 type Stage = "static" | "typing" | "result" | "chart" | "done";
@@ -52,8 +52,7 @@ export function OpeningIntro({ copy, chart }: Props) {
   const shouldPlayRef = useRef<boolean | null>(null);
 
   const [stage, setStage] = useState<Stage>("static");
-  // Without the intro the chart is already showing, so the field starts as the chart.
-  const [startsAsChart, setStartsAsChart] = useState(false);
+  const [fieldStart, setFieldStart] = useState<FieldStart>("burst");
   const [typed, setTyped] = useState("");
   const [isBlinking, setIsBlinking] = useState(false);
   const [rowsShown, setRowsShown] = useState<number>(RESULT_ROWS);
@@ -72,9 +71,12 @@ export function OpeningIntro({ copy, chart }: Props) {
     setStage("done");
   }, [clearTimers]);
 
-  // No intro: the chart is already showing, so the loop starts there.
+  // No intro: the chart is already showing, so the loop starts there, unless it's off screen.
   const startFromChart = useCallback(() => {
-    setStartsAsChart(true);
+    const hero = sectionRef.current?.getBoundingClientRect();
+    const isHeroShown =
+      !location.hash && !!hero && hero.bottom > 0 && hero.top < innerHeight;
+    setFieldStart(isHeroShown ? "chart" : "settled");
     setStage("done");
   }, []);
 
@@ -203,7 +205,7 @@ export function OpeningIntro({ copy, chart }: Props) {
 
   useIntroField(
     stage === "chart" || stage === "done" ? stage : null,
-    startsAsChart,
+    fieldStart,
     sectionRef,
     canvasRef,
     chartRef,
