@@ -13,9 +13,18 @@ import { CASE_STUDY } from "@/content/caseStudy";
 import { HEADACHE_WEATHER } from "@/content/projects";
 import { SITE } from "@/content/site";
 
+const TITLE = `${HEADACHE_WEATHER.title} | ${SITE.name}`;
+
 export const metadata: Metadata = {
-  title: `${HEADACHE_WEATHER.title} | ${SITE.name}`,
+  title: TITLE,
   description: HEADACHE_WEATHER.summary,
+  // A page's openGraph replaces the layout's, so the site name is repeated.
+  openGraph: {
+    type: "article",
+    siteName: SITE.name,
+    title: TITLE,
+    description: HEADACHE_WEATHER.summary,
+  },
 };
 
 const LIST = "list-disc space-y-2 pl-5 text-muted marker:text-line";

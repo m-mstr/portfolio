@@ -12,6 +12,8 @@ import { EXPERIENCE } from "@/content/experience";
 import { PROJECTS } from "@/content/projects";
 import { SECTIONS, type SectionId } from "@/content/site";
 import { SKILL_GROUPS } from "@/content/skills";
+import { personJsonLd, serializeJsonLd } from "@/lib/personJsonLd";
+import { siteUrl } from "@/lib/siteUrl";
 
 // Record<SectionId>: the build fails if a section has no content.
 const SECTION_CONTENT: Record<SectionId, ReactNode> = {
@@ -24,6 +26,12 @@ const SECTION_CONTENT: Record<SectionId, ReactNode> = {
 export default function Home() {
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: serializeJsonLd(personJsonLd(siteUrl())),
+        }}
+      />
       <Opening />
       <div className="mx-auto max-w-7xl px-5">
         {SECTIONS.map((section, index) => (

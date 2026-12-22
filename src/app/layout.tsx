@@ -5,6 +5,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SITE } from "@/content/site";
 import { INTRO_SCRIPT } from "@/lib/introScript";
+import { siteUrl } from "@/lib/siteUrl";
 
 import "./globals.css";
 
@@ -28,9 +29,20 @@ const jetbrainsMono = localFont({
   adjustFontFallback: false,
 });
 
+const TITLE = `${SITE.name}: Data Insights and Reporting Specialist`;
+const DESCRIPTION = `${SITE.tagline} Based in Maryland, US (remote).`;
+
 export const metadata: Metadata = {
-  title: `${SITE.name} | ${SITE.tagline.replace(/\.$/, "")}`,
-  description: `${SITE.tagline} Based in Maryland, US (remote).`,
+  metadataBase: new URL(siteUrl()),
+  title: TITLE,
+  description: DESCRIPTION,
+  openGraph: {
+    type: "website",
+    siteName: SITE.name,
+    title: TITLE,
+    description: DESCRIPTION,
+  },
+  twitter: { card: "summary_large_image" },
 };
 
 // Cached: Next.js won't prerender a live clock. Updates on the next deploy.

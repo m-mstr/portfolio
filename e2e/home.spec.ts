@@ -35,7 +35,7 @@ test.describe("Home page", () => {
     await page.goto("/");
 
     await expect(page).toHaveTitle(
-      "Matt Mister | Data analyst building toward analytics and software engineering",
+      "Matt Mister: Data Insights and Reporting Specialist",
     );
   });
 
