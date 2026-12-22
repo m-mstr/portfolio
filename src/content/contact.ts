@@ -1,5 +1,4 @@
 // No email until one is chosen at deploy.
-// PLACEHOLDER: real text comes later.
 
 export interface ContactContent {
   readonly heading: string;
@@ -7,6 +6,7 @@ export interface ContactContent {
 }
 
 export const CONTACT: ContactContent = {
-  heading: "Placeholder contact heading",
-  message: "Placeholder line: how and why to get in touch.",
+  heading: "Get in touch",
+  message:
+    "Email is the best way to reach me. I'm always glad to talk about data, engineering or anything on this site.",
 };

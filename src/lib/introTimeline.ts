@@ -9,7 +9,8 @@ export const INTRO = {
   rowGapMs: 140,
   chartDelayMs: 650,
   chartBuildMs: 950,
-  breakDelayMs: 1350,
+  // The 950ms build, then 3s to read the finished chart.
+  breakDelayMs: 3950,
 } as const;
 
 /** Text typed in one go, then a pause counted in cursor blinks. */

@@ -1,7 +1,7 @@
 import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
-import { RevealOnScroll, fillRatio, revealState } from "./RevealOnScroll";
+import { RevealOnScroll, revealRatio, revealState } from "./RevealOnScroll";
 
 const SCREEN = 1000;
 
@@ -14,17 +14,18 @@ function entry(tileHeight: number, visibleHeight: number, top = SCREEN) {
   } as IntersectionObserverEntry;
 }
 
-describe("fillRatio", () => {
-  test("is 1 for a tile that fits on screen", () => {
-    expect(fillRatio(200, SCREEN)).toBe(1);
+describe("revealRatio", () => {
+  test("needs the strip 15% up from the screen's bottom covered by the tile", () => {
+    expect(revealRatio(200, SCREEN)).toBe(0.75);
+    expect(revealRatio(1250, SCREEN)).toBe(0.12);
   });
 
-  test("is the share a taller tile can show at once", () => {
-    expect(fillRatio(1250, SCREEN)).toBe(0.8);
+  test("needs all of a tile shorter than that strip", () => {
+    expect(revealRatio(100, SCREEN)).toBe(1);
   });
 
   test("is 1 for a tile with no height", () => {
-    expect(fillRatio(0, 0)).toBe(1);
+    expect(revealRatio(0, 0)).toBe(1);
   });
 });
 
@@ -47,19 +48,19 @@ describe("revealState", () => {
     });
   });
 
-  test("shows a tile once 60% of it is on screen, noting which side", () => {
-    expect(revealState(entry(200, 120, SCREEN - 120), 1)).toEqual({
+  test("shows a tile once its top is 15% of the way up the screen, noting which side", () => {
+    expect(revealState(entry(200, 150, SCREEN - 150), 0.75)).toEqual({
       reveal: "shown",
       from: "below",
     });
-    expect(revealState(entry(200, 120, -80), 1)).toEqual({
+    expect(revealState(entry(200, 150, -50), 0.75)).toEqual({
       reveal: "shown",
       from: "above",
     });
   });
 
-  test("shows a tile taller than the screen once it covers 60% of it", () => {
-    expect(revealState(entry(1250, 600, 400), 0.8)).toEqual({
+  test("shows a tile taller than the screen at the same point", () => {
+    expect(revealState(entry(1250, 150, SCREEN - 150), 0.12)).toEqual({
       reveal: "shown",
       from: "below",
     });
@@ -116,10 +117,10 @@ describe("RevealOnScroll", () => {
     document.body.innerHTML = "";
   });
 
-  test("watches each tile up to the share of it the screen can show", () => {
+  test("watches each tile for the share it needs to reveal", () => {
     render(<RevealOnScroll />);
 
-    expect(observers.at(-1)!.threshold).toEqual([0, 0.48]);
+    expect(observers.at(-1)!.threshold).toEqual([0, 0.12]);
   });
 
   test("replays the reveal from whichever side the tile scrolls in", () => {
@@ -273,7 +274,7 @@ describe("RevealOnScroll", () => {
       ),
     );
 
-    expect(observers.at(-1)!.threshold).toEqual([0, 0.3]);
+    expect(observers.at(-1)!.threshold).toEqual([0, 0.075]);
   });
 
   test("shows every tile again when it goes away", () => {

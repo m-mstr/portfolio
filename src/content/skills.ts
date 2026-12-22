@@ -1,5 +1,3 @@
-// PLACEHOLDER: real list comes later.
-
 export interface SkillGroup {
   readonly name: string;
   readonly skills: readonly string[];
@@ -7,32 +5,52 @@ export interface SkillGroup {
 
 export const SKILL_GROUPS: readonly SkillGroup[] = [
   {
-    name: "Placeholder group one",
+    name: "Data & analytics engineering",
     skills: [
-      "Skill one",
-      "Skill two",
-      "A longer skill name",
-      "Skill four",
-      "Skill five",
-      "Skill six",
+      "SQL (CTEs, window functions)",
+      "Snowflake",
+      "PostgreSQL",
+      "DuckDB",
+      "dbt",
+      "Dimensional modeling (star schema)",
+      "ELT pipelines",
+      "Data validation and testing",
+      "Row-level security",
     ],
   },
   {
-    name: "Placeholder group two",
-    skills: ["Skill one", "Skill two", "Skill three"],
-  },
-  {
-    name: "Placeholder group three",
+    name: "BI & reporting",
     skills: [
-      "Skill one",
-      "Skill two",
-      "Skill three",
-      "Skill four",
-      "Skill five",
+      "Power BI",
+      "DAX",
+      "Power Query (M)",
+      "Excel (pivot tables, XLOOKUP, data cleanup and modeling)",
+      "KPI and dashboard design",
     ],
   },
   {
-    name: "Placeholder group four",
-    skills: ["Skill one", "Skill two"],
+    name: "Programming",
+    skills: [
+      "Python",
+      "pandas",
+      "pytest",
+      "TypeScript",
+      "JavaScript",
+      "React",
+      "HTML/CSS",
+    ],
+  },
+  {
+    name: "Engineering practice",
+    skills: [
+      "Git and GitHub",
+      "Pull requests and code review",
+      "GitHub Actions CI",
+      "Next.js",
+      "Tailwind CSS",
+      "Vitest",
+      "Playwright",
+      "Linux command line",
+    ],
   },
 ];

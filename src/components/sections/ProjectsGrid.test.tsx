@@ -8,6 +8,7 @@ import { ProjectsGrid } from "./ProjectsGrid";
 const PROJECTS: Project[] = [
   {
     title: "First project",
+    featured: true,
     summary: "What the first project is.",
     details: ["Built one thing.", "Built another thing."],
     stack: ["Tool A", "Tool B"],
@@ -44,12 +45,32 @@ describe("ProjectsGrid", () => {
     expect(screen.getAllByRole("article")).toHaveLength(2);
   });
 
-  test("marks only the first project as featured", () => {
-    render(<ProjectsGrid projects={PROJECTS} />);
+  test("marks only the projects flagged as featured, wherever they are", () => {
+    const second = { ...PROJECTS[1], featured: true };
+    render(<ProjectsGrid projects={[PROJECTS[1], second, PROJECTS[0]]} />);
 
-    const [first, second] = screen.getAllByRole("article");
-    expect(within(first).getByText("Featured")).toBeTruthy();
-    expect(within(second).queryByText("Featured")).toBeNull();
+    const tiles = screen.getAllByRole("article");
+    expect(within(tiles[0]).queryByText("Featured")).toBeNull();
+    expect(within(tiles[1]).getByText("Featured")).toBeTruthy();
+    expect(within(tiles[2]).getByText("Featured")).toBeTruthy();
+  });
+
+  test("puts everything but the details beside them, in its own column", () => {
+    render(
+      <ProjectsGrid
+        projects={[{ ...PROJECTS[1], next: "Adding scheduled runs." }]}
+      />,
+    );
+
+    const [side, details] = [...screen.getByRole("article").children];
+    within(side as HTMLElement).getByRole("heading", {
+      name: "Second project",
+    });
+    within(side as HTMLElement).getByRole("list", { name: "Tools" });
+    within(side as HTMLElement).getByRole("link", { name: /Source/ });
+    within(side as HTMLElement).getByText("Adding scheduled runs.");
+    expect(within(details as HTMLElement).getByText("A detail.")).toBeTruthy();
+    expect(within(details as HTMLElement).queryByRole("heading")).toBeNull();
   });
 
   test("lists each project's summary, details and tools", () => {
@@ -62,15 +83,14 @@ describe("ProjectsGrid", () => {
     expect(within(tools).getAllByRole("listitem")).toHaveLength(2);
   });
 
-  test("staggers the reveal of the second tile in each row", () => {
-    const third = { ...PROJECTS[1], title: "Third project" };
-    render(<ProjectsGrid projects={[...PROJECTS, third]} />);
+  test("gives every tile the same layout and its own reveal", () => {
+    render(<ProjectsGrid projects={PROJECTS} />);
 
     const tiles = screen.getAllByRole("article");
-    expect(tiles.every((tile) => tile.classList.contains("reveal"))).toBe(true);
-    expect(
-      tiles.map((tile) => tile.style.getPropertyValue("--reveal-step")),
-    ).toEqual(["0", "0", "1"]);
+    for (const tile of tiles) {
+      expect(tile.classList.contains("reveal")).toBe(true);
+      expect(tile.className).toContain("md:grid-cols-[2fr_3fr]");
+    }
   });
 
   test("links to each project's pages", () => {
@@ -90,5 +110,39 @@ describe("ProjectsGrid", () => {
       expect(tool.className).toContain("border-highlight");
       expect(tool.className).not.toMatch(/border-line|text-ink/);
     }
+  });
+
+  test("shows a project's next step only when it has one", () => {
+    render(
+      <ProjectsGrid
+        projects={[
+          { ...PROJECTS[0], next: "Adding scheduled runs." },
+          PROJECTS[1],
+        ]}
+      />,
+    );
+
+    const [first, second] = screen.getAllByRole("article");
+    expect(within(first).getByText("Adding scheduled runs.")).toBeTruthy();
+    expect(within(second).queryByText(/next/i)).toBeNull();
+  });
+
+  test("names each link after its project, so two Source links differ", () => {
+    const both = PROJECTS.map((project) => ({
+      ...project,
+      links: [
+        { label: "Source", href: `https://example.com/${project.title}` },
+      ],
+    }));
+    render(<ProjectsGrid projects={both} />);
+
+    const names = screen
+      .getAllByRole("link", { name: /source/i })
+      .map((link) => link.textContent);
+
+    expect(names).toEqual([
+      "Source, First project →",
+      "Source, Second project →",
+    ]);
   });
 });

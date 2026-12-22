@@ -1,11 +1,13 @@
 export const SITE = {
   name: "Matt Mister",
-  tagline: "Data analyst building toward data and software engineering.",
+  tagline: "Data analyst building toward analytics and software engineering.",
   location: "Maryland, US · remote",
   links: {
     github: "https://github.com/m-mstr",
     linkedin: "https://www.linkedin.com/in/mattmister",
     source: "https://github.com/m-mstr/portfolio",
+    // Served from public/. The file is added at deploy.
+    resume: "/Matt-Mister-Resume.pdf",
   },
 } as const;
 

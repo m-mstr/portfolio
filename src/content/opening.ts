@@ -1,5 +1,3 @@
-// PLACEHOLDER: real text comes later.
-
 import type { TypedSegment } from "@/lib/introTimeline";
 
 export interface OpeningContent {
@@ -30,13 +28,14 @@ export const OPENING: OpeningContent = {
   typing: TYPING,
   query: TYPING.map((segment) => segment.text).join(""),
   result: {
-    role: "Placeholder role",
-    focus: "Placeholder focus",
+    role: "Data Insights and Reporting Specialist",
+    focus: "Analytics & software engineering",
   },
   chart: {
-    description: "Placeholder: what the chart shows, in one sentence.",
-    startLabel: "Placeholder start",
-    endLabel: "Placeholder end",
-    caption: "Placeholder caption",
+    description:
+      "Daily manual reporting time fell from four to six hours to near zero after I automated it.",
+    startLabel: "Before: 4–6 hrs/day",
+    endLabel: "Now: ~0",
+    caption: "Manual reporting time, before and after the KPI system I built",
   },
 };

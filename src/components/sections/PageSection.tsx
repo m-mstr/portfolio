@@ -1,8 +1,8 @@
 import type { CSSProperties, ReactNode } from "react";
 
-import type { Section } from "@/content/site";
-
-export const TILE = "reveal rounded-2xl border border-line bg-tile p-6";
+// Phones: 15px card text (16px stays for the page's main text) and a little less padding.
+export const TILE =
+  "reveal rounded-2xl border border-line bg-tile p-6 max-sm:p-5 max-sm:text-[15px]";
 
 /** 0 = left tile in a row, 1 = right (reveals later). */
 export function revealStep(step: 0 | 1): CSSProperties {
@@ -16,7 +16,8 @@ export const HIGHLIGHT_CHIP = `${CHIP_SHAPE} border-highlight bg-highlight text-
 export const LABEL = "font-mono text-xs tracking-widest text-muted uppercase";
 
 interface PageSectionProps {
-  section: Section;
+  /** id is the anchor; label is the heading. */
+  section: { readonly id: string; readonly label: string };
   number: number;
   children: ReactNode;
 }
