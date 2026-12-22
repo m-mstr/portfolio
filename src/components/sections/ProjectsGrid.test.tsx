@@ -126,4 +126,23 @@ describe("ProjectsGrid", () => {
     expect(within(first).getByText("Adding scheduled runs.")).toBeTruthy();
     expect(within(second).queryByText(/next/i)).toBeNull();
   });
+
+  test("names each link after its project, so two Source links differ", () => {
+    const both = PROJECTS.map((project) => ({
+      ...project,
+      links: [
+        { label: "Source", href: `https://example.com/${project.title}` },
+      ],
+    }));
+    render(<ProjectsGrid projects={both} />);
+
+    const names = screen
+      .getAllByRole("link", { name: /source/i })
+      .map((link) => link.textContent);
+
+    expect(names).toEqual([
+      "Source, First project →",
+      "Source, Second project →",
+    ]);
+  });
 });

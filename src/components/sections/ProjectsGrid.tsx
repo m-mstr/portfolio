@@ -41,7 +41,9 @@ export function ProjectsGrid({ projects }: ProjectsGridProps) {
                       href={link.href}
                       className="rounded-sm font-semibold text-accent underline-offset-4 hover:underline"
                     >
-                      {link.label} <span aria-hidden="true">→</span>
+                      {link.label}
+                      <span className="sr-only">, {project.title}</span>{" "}
+                      <span aria-hidden="true">→</span>
                     </a>
                   ))}
                 </p>
