@@ -19,6 +19,7 @@ export function drawChart(
   points: readonly Point[],
   progress: number,
   color: string,
+  opacity = 1,
 ): void {
   const reached = progress * points.length;
   const shown = Math.min(points.length, Math.floor(reached));
@@ -26,6 +27,7 @@ export function drawChart(
   ctx.fillStyle = color;
   ctx.lineWidth = 2;
   ctx.lineJoin = "round";
+  ctx.globalAlpha = opacity;
   ctx.beginPath();
   for (let i = 0; i < shown; i++) {
     if (i === 0) ctx.moveTo(points[i].x, points[i].y);
@@ -33,8 +35,9 @@ export function drawChart(
   }
   ctx.stroke();
   for (let i = 0; i < shown; i++) {
-    const fade = Math.min(1, (reached - i) / FADE_SPAN);
-    ctx.globalAlpha = fade;
+    // Complete, every dot is in: the last few would otherwise stay mid-fade.
+    const fade = progress >= 1 ? 1 : Math.min(1, (reached - i) / FADE_SPAN);
+    ctx.globalAlpha = fade * opacity;
     ctx.beginPath();
     ctx.arc(
       points[i].x,
@@ -60,11 +63,12 @@ export function drawField(
   particles: readonly Particle[],
   pointer: Point | null,
   colors: FieldColors,
+  opacity = 1,
 ): void {
   ctx.lineWidth = 1;
   ctx.strokeStyle = colors.dot;
   for (const { a, b, strength } of links(particles, FIELD.linkDistance)) {
-    ctx.globalAlpha = strength * LINK_ALPHA;
+    ctx.globalAlpha = strength * LINK_ALPHA * opacity;
     line(ctx, particles[a], particles[b]);
   }
   if (pointer) {
@@ -72,15 +76,17 @@ export function drawField(
     for (const p of particles) {
       const d = Math.hypot(pointer.x - p.x, pointer.y - p.y);
       if (d >= FIELD.pointerDistance) continue;
-      ctx.globalAlpha = (1 - d / FIELD.pointerDistance) * POINTER_ALPHA;
+      ctx.globalAlpha =
+        (1 - d / FIELD.pointerDistance) * POINTER_ALPHA * opacity;
       line(ctx, p, pointer);
     }
   }
-  ctx.globalAlpha = 1;
+  ctx.globalAlpha = opacity;
   ctx.fillStyle = colors.dot;
   for (const p of particles) {
     ctx.beginPath();
     ctx.arc(p.x, p.y, FIELD_DOT_RADIUS, 0, Math.PI * 2);
     ctx.fill();
   }
+  ctx.globalAlpha = 1;
 }

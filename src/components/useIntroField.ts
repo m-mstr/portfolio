@@ -1,6 +1,13 @@
 import { type RefObject, useEffect } from "react";
 
 import { drawChart, drawField, type FieldColors } from "@/lib/drawField";
+import {
+  advanceCycle,
+  CYCLE,
+  gatherPoints,
+  type Phase,
+  startCycle,
+} from "@/lib/fieldCycle";
 import { INTRO } from "@/lib/introTimeline";
 import { getMotion, subscribeMotion } from "@/lib/motion";
 import {
@@ -13,6 +20,10 @@ import {
 
 const POINTS = 90;
 const MAX_PIXEL_RATIO = 2;
+// Longest step the loop's clock takes, so time off screen or frozen doesn't count.
+const MAX_STEP_MS = 100;
+// Share of the gather after which the stars fade into the blue chart.
+const CROSSFADE_FROM = 0.85;
 
 function readColors(el: HTMLElement): FieldColors {
   const style = getComputedStyle(el);
@@ -42,9 +53,10 @@ function pointsOverChart(section: HTMLElement, chart: HTMLElement | null) {
   return chartPoints(box, POINTS);
 }
 
-/** Draws the chart building, then the field it bursts into. Runs only while the hero is on screen. */
+/** Draws the chart building, then the loop of field and chart. Runs only while the hero is on screen. */
 export function useIntroField(
   stage: "chart" | "done" | null,
+  startsAsChart: boolean,
   sectionRef: RefObject<HTMLElement | null>,
   canvasRef: RefObject<HTMLCanvasElement | null>,
   chartRef: RefObject<HTMLElement | null>,
@@ -59,6 +71,7 @@ export function useIntroField(
 
     let width = 0;
     let height = 0;
+    let points: Point[] = [];
     const resize = () => {
       const ratio = Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO);
       width = section.clientWidth;
@@ -66,6 +79,7 @@ export function useIntroField(
       canvas.width = width * ratio;
       canvas.height = height * ratio;
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      points = pointsOverChart(section, chartRef.current);
     };
     resize();
 
@@ -76,18 +90,40 @@ export function useIntroField(
     };
     scheme.addEventListener("change", onScheme);
 
-    const points = pointsOverChart(section, chartRef.current);
+    let cycle = startCycle(startsAsChart);
     let particles: Particle[] =
-      stage === "done" ? burst(points, Math.random) : [];
-    const floor = Math.max(...points.map((p) => p.y));
+      stage === "done" && cycle.phase === "field"
+        ? burst(points, Math.random)
+        : [];
+    let gatherFrom: Point[] = [];
+    // data-field="chart" shows the chart's labels (globals.css).
+    const showLabels = (isShown: boolean) => {
+      if (isShown) section.dataset.field = "chart";
+      else delete section.dataset.field;
+    };
+    showLabels(stage === "done" && cycle.phase === "hold");
+    const enter = (phase: Phase) => {
+      if (phase === "field") particles = burst(points, Math.random);
+      if (phase === "gather") gatherFrom = particles;
+      showLabels(phase === "hold");
+    };
+    const floor = () => Math.max(...points.map((p) => p.y));
     const start = performance.now();
+    let last = start;
     let frame = 0;
     let isOnScreen = true;
     // Motion off: the dots hold still, redrawn only when the canvas is resized.
     let isFrozen = getMotion() === "off";
 
     const draw = (now: number) => {
+      const dt = Math.min(now - last, MAX_STEP_MS);
+      last = now;
       ctx.clearRect(0, 0, width, height);
+      if (stage === "done" && !isFrozen) {
+        const next = advanceCycle(cycle, dt);
+        cycle = next.state;
+        if (next.entered) enter(next.entered);
+      }
       if (stage === "chart") {
         drawChart(
           ctx,
@@ -95,11 +131,23 @@ export function useIntroField(
           Math.min(1, (now - start) / INTRO.chartBuildMs),
           colors.accent,
         );
+      } else if (cycle.phase === "hold") {
+        drawChart(ctx, points, 1, colors.accent);
+      } else if (cycle.phase === "gather") {
+        const t = cycle.elapsed / CYCLE.gatherMs;
+        const chartShare = Math.max(
+          0,
+          (t - CROSSFADE_FROM) / (1 - CROSSFADE_FROM),
+        );
+        particles = gatherPoints(gatherFrom, points, t);
+        drawField(ctx, particles, null, colors, 1 - chartShare);
+        if (chartShare > 0)
+          drawChart(ctx, points, 1, colors.accent, chartShare);
       } else {
         if (!isFrozen) {
           particles = stepField(
             particles,
-            { width, floor },
+            { width, floor: floor() },
             pointerRef.current,
             Math.random,
           );
@@ -132,7 +180,8 @@ export function useIntroField(
       resizer.disconnect();
       watcher.disconnect();
       scheme.removeEventListener("change", onScheme);
+      showLabels(false);
       ctx.clearRect(0, 0, width, height);
     };
-  }, [stage, sectionRef, canvasRef, chartRef, pointerRef]);
+  }, [stage, startsAsChart, sectionRef, canvasRef, chartRef, pointerRef]);
 }

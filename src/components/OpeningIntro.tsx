@@ -29,6 +29,10 @@ const CENTER_SHARE = 0.45;
 // The CSS failsafe shows the page at 12s; starting after that would hide it again.
 const LATEST_START_MS = 11_000;
 
+const canMove = () =>
+  getMotion() !== "off" &&
+  !matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 type Props = {
   /** Location, name, tagline and link: rises in when the intro ends. */
   copy: ReactNode;
@@ -48,6 +52,8 @@ export function OpeningIntro({ copy, chart }: Props) {
   const shouldPlayRef = useRef<boolean | null>(null);
 
   const [stage, setStage] = useState<Stage>("static");
+  // Without the intro the chart is already showing, so the field starts as the chart.
+  const [startsAsChart, setStartsAsChart] = useState(false);
   const [typed, setTyped] = useState("");
   const [isBlinking, setIsBlinking] = useState(false);
   const [rowsShown, setRowsShown] = useState<number>(RESULT_ROWS);
@@ -66,6 +72,12 @@ export function OpeningIntro({ copy, chart }: Props) {
     setStage("done");
   }, [clearTimers]);
 
+  // No intro: the chart is already showing, so the loop starts there.
+  const startFromChart = useCallback(() => {
+    setStartsAsChart(true);
+    setStage("done");
+  }, []);
+
   // A layout effect: the first painted frame is already the empty, centred terminal.
   useLayoutEffect(() => {
     const html = document.documentElement;
@@ -76,7 +88,12 @@ export function OpeningIntro({ copy, chart }: Props) {
       window.scrollY === 0;
     if (!shouldPlayRef.current) {
       delete html.dataset.intro;
-      return;
+      // Next tick: the server-rendered chart is the same picture until then.
+      const id = canMove() ? window.setTimeout(startFromChart) : 0;
+      return () => {
+        window.clearTimeout(id);
+        delete html.dataset.intro;
+      };
     }
 
     const t = introTimeline(OPENING.typing, RESULT_ROWS);
@@ -103,7 +120,7 @@ export function OpeningIntro({ copy, chart }: Props) {
       clearTimers();
       delete html.dataset.intro;
     };
-  }, [clearTimers]);
+  }, [clearTimers, startFromChart]);
 
   // Before the terminal moves below, so CSS picks the right transition.
   useLayoutEffect(() => {
@@ -175,18 +192,18 @@ export function OpeningIntro({ copy, chart }: Props) {
   useEffect(
     () =>
       subscribeMotion(() => {
-        const shouldFinish =
-          getMotion() === "off"
-            ? isPlaying
-            : stage === "static" &&
-              !matchMedia("(prefers-reduced-motion: reduce)").matches;
-        if (shouldFinish) finish();
+        if (getMotion() === "off") {
+          if (isPlaying) finish();
+        } else if (stage === "static" && canMove()) {
+          startFromChart();
+        }
       }),
-    [stage, isPlaying, finish],
+    [stage, isPlaying, finish, startFromChart],
   );
 
   useIntroField(
     stage === "chart" || stage === "done" ? stage : null,
+    startsAsChart,
     sectionRef,
     canvasRef,
     chartRef,

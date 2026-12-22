@@ -272,4 +272,11 @@ body {
     [data-intro-chart] {
     opacity: 0;
   }
+
+  /* The loop's chart hold (useIntroField.ts): the labels come back with the chart. */
+  html[data-intro="done"]
+    [data-opening][data-field="chart"]
+    [data-intro-chart] {
+    opacity: 1;
+  }
 }

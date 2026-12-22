@@ -454,6 +454,24 @@ test.describe("Opening intro", () => {
     expect(painted).toBe(true);
   });
 
+  test("coming back from the case study shows the chart for 3s, then bursts into the field", async ({
+    page,
+  }) => {
+    await page.goto("/projects/headache-weather");
+    await page.getByRole("link", { name: /back to projects/i }).click();
+    await page.evaluate(() => window.scrollTo(0, 0));
+    const opening = page.locator("[data-opening]");
+
+    await expect(page.locator("html")).toHaveAttribute("data-intro", "done");
+    await expect(opening).toHaveAttribute("data-field", "chart");
+    await expect.poll(() => opacity(page, "[data-intro-chart]")).toBe("1");
+
+    await expect(opening).not.toHaveAttribute("data-field", "chart", {
+      timeout: 5_000,
+    });
+    await expect.poll(() => opacity(page, "[data-intro-chart]")).toBe("0");
+  });
+
   test("skips to the hero from the Skip button", async ({ page }) => {
     await page.goto("/");
 

@@ -42,10 +42,11 @@ afterEach(() => {
 });
 
 describe("OpeningIntro without the intro", () => {
-  test("shows the finished terminal when the page did not ask for the intro", () => {
+  test("goes straight to the finished hero and the point field when the page did not ask for the intro", () => {
     renderIntro();
+    advance(0);
 
-    expect(html.dataset.intro).toBeUndefined();
+    expect(html.dataset.intro).toBe("done");
     expect(typed()).toBeUndefined();
     expect(shownRows()).toBe(3);
     expect(screen.queryByRole("button", { name: /skip intro/i })).toBeNull();
@@ -61,7 +62,9 @@ describe("OpeningIntro without the intro", () => {
   });
 
   test("changes nothing when motion is turned off on the static hero", () => {
+    html.dataset.motion = "off";
     renderIntro();
+    expect(html.dataset.intro).toBeUndefined();
 
     act(() => setMotion("off"));
 
@@ -180,16 +183,20 @@ describe("OpeningIntro playing", () => {
   test("skips the intro when the page has been loading longer than the 12s failsafe", () => {
     vi.spyOn(performance, "now").mockReturnValue(11_500);
     renderIntro();
+    advance(0);
 
-    expect(html.dataset.intro).toBeUndefined();
+    expect(html.dataset.intro).toBe("done");
+    expect(typed()).toBeUndefined();
     expect(shownRows()).toBe(3);
   });
 
   test("skips the intro when the page opens scrolled down", () => {
     vi.spyOn(window, "scrollY", "get").mockReturnValue(400);
     renderIntro();
+    advance(0);
 
-    expect(html.dataset.intro).toBeUndefined();
+    expect(html.dataset.intro).toBe("done");
+    expect(typed()).toBeUndefined();
   });
 
   test("ends the intro when the visitor scrolls", () => {
