@@ -103,6 +103,27 @@ body {
   }
 }
 
+/* data-diagram is set by ArchitectureDiagram.tsx: stages and arrows build in left to right. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  /* Only on the way in: "waiting" hides at once. */
+  [data-diagram="shown"] :is([data-stage], [data-arrow]) {
+    transition:
+      opacity 500ms ease-out,
+      translate 500ms ease-out;
+    transition-delay: calc(var(--step, 0) * 160ms);
+  }
+
+  [data-diagram="waiting"] [data-stage] {
+    opacity: 0;
+    translate: 0 12px;
+  }
+
+  [data-diagram="waiting"] [data-arrow] {
+    opacity: 0;
+    translate: -8px 0;
+  }
+}
+
 /* Nothing to pause when the system already reduces motion. */
 @media (prefers-reduced-motion: reduce) {
   [data-motion-toggle] {

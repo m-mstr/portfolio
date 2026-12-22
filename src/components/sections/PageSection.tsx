@@ -1,7 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
 
-import type { Section } from "@/content/site";
-
 export const TILE = "reveal rounded-2xl border border-line bg-tile p-6";
 
 /** 0 = left tile in a row, 1 = right (reveals later). */
@@ -16,7 +14,8 @@ export const HIGHLIGHT_CHIP = `${CHIP_SHAPE} border-highlight bg-highlight text-
 export const LABEL = "font-mono text-xs tracking-widest text-muted uppercase";
 
 interface PageSectionProps {
-  section: Section;
+  /** id is the anchor; label is the heading. */
+  section: { readonly id: string; readonly label: string };
   number: number;
   children: ReactNode;
 }

@@ -15,26 +15,30 @@ export interface Project {
   readonly next?: string;
 }
 
+/** Also the subject of the case study at /projects/headache-weather. */
+export const HEADACHE_WEATHER: Project = {
+  title: "Headache & Weather Trigger Tracker",
+  featured: true,
+  summary:
+    "A data pipeline that pairs headache logs with hourly weather to test whether pressure, humidity or temperature changes act as triggers.",
+  details: [
+    "Python ELT from the Open-Meteo API into DuckDB, with a backfill of two years and incremental loads that pull the last 7 days again to catch revised values.",
+    "Validates the headache log before loading (UTC offsets, value ranges, duplicates, location references). Loads run in a transaction, so a bad file never reaches the database. Covered by pytest.",
+    "dbt models in three layers (staging, intermediate, marts) form a small star schema. They remove duplicate hours from repeated pulls (newest load wins) and compute pressure changes over 3, 12 and 24 hours.",
+    "Each headache is matched with weather by the local date in the location's time zone, not UTC.",
+    "dbt tests check the grain of every model, required columns, value ranges and that every fact row points to a real dimension row.",
+    "Synthetic sample data with a planted trigger (35% vs 5% on days with a pressure drop of at least 8 hPa) lets the analysis be checked against a known answer. In the sample, the actual rates came out at 30% and 5%. Real health data stays local and is never committed.",
+  ],
+  stack: ["Python", "uv", "pandas", "DuckDB", "dbt", "pytest"],
+  links: [
+    { label: "Case study", href: "/projects/headache-weather" },
+    { label: "Source", href: "https://github.com/m-mstr/headache-weather" },
+  ],
+  next: "Adding CI and scheduled runs, then learning statistics for the analysis phase.",
+};
+
 export const PROJECTS: readonly Project[] = [
-  {
-    title: "Headache & Weather Trigger Tracker",
-    featured: true,
-    summary:
-      "A data pipeline that pairs headache logs with hourly weather to test whether pressure, humidity or temperature changes act as triggers.",
-    details: [
-      "Python ELT from the Open-Meteo API into DuckDB, with a backfill of two years and incremental loads that pull the last 7 days again to catch revised values.",
-      "Validates the headache log before loading (UTC offsets, value ranges, duplicates, location references). Loads run in a transaction, so a bad file never reaches the database. Covered by pytest.",
-      "dbt models in three layers (staging, intermediate, marts) form a small star schema. They remove duplicate hours from repeated pulls (newest load wins) and compute pressure changes over 3, 12 and 24 hours.",
-      "Each headache is matched with weather by the local date in the location's time zone, not UTC.",
-      "dbt tests check the grain of every model, required columns, value ranges and that every fact row points to a real dimension row.",
-      "Synthetic sample data with a planted trigger (35% vs 5% on days with a pressure drop of at least 8 hPa) lets the analysis be checked against a known answer. In the sample, the actual rates came out at 30% and 5%. Real health data stays local and is never committed.",
-    ],
-    stack: ["Python", "uv", "pandas", "DuckDB", "dbt", "pytest"],
-    links: [
-      { label: "Source", href: "https://github.com/m-mstr/headache-weather" },
-    ],
-    next: "Adding CI and scheduled runs, then learning statistics for the analysis phase.",
-  },
+  HEADACHE_WEATHER,
   {
     title: "Automated KPI reporting system",
     featured: true,
