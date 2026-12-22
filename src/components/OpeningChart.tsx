@@ -1,15 +1,37 @@
 const WIDTH = 1000;
 const HEIGHT = 100;
 const POINTS = 90;
-// Steepness of the drop; higher falls faster at the start.
-const DECAY = 4.2;
+const MAX_HOURS = 6;
 
-/** Points falling fast then levelling off, with a slight wobble. */
-export function decayCurve(count: number): [number, number][] {
+// The story, not a timeline: manual reports, a big drop, a low plateau, then near zero.
+// "at" is the share of the width; hours are manual reporting hours a day.
+const STEPS = [
+  { at: 0, hours: 5 },
+  { at: 0.2, hours: 5 },
+  { at: 0.28, hours: 0.5 },
+  { at: 0.6, hours: 0.5 },
+  { at: 0.68, hours: 0.05 },
+  { at: 1, hours: 0.05 },
+] as const;
+
+function hoursAt(t: number): number {
+  const i = STEPS.findIndex((step) => step.at >= t);
+  if (i <= 0) return STEPS[0].hours;
+  const from = STEPS[i - 1];
+  const to = STEPS[i];
+  const k = (t - from.at) / (to.at - from.at);
+  const eased = k * k * (3 - 2 * k);
+  return from.hours + (to.hours - from.hours) * eased;
+}
+
+/** Points along the story, in a 1000 x 100 box with y pointing down. */
+export function reportingCurve(count: number): [number, number][] {
   return Array.from({ length: count }, (_, index) => {
     const t = index / (count - 1);
-    const fall = (1 - Math.exp(-DECAY * t)) / (1 - Math.exp(-DECAY));
-    return [t * WIDTH, 4 + fall * 92 + Math.sin(index * 1.7) * 2.4];
+    const hours = hoursAt(t);
+    // A slight wobble, bigger while reporting was manual (4–6 hrs).
+    const wobble = Math.sin(index * 1.7) * (t < 0.2 ? 0.35 : 0.02);
+    return [t * WIDTH, 96 - ((hours + wobble) / MAX_HOURS) * 92];
   });
 }
 
@@ -26,7 +48,7 @@ export function OpeningChart({
   endLabel,
   caption,
 }: Props) {
-  const points = decayCurve(POINTS);
+  const points = reportingCurve(POINTS);
   const line = points.map(([x, y]) => `${x},${y}`).join(" ");
 
   return (

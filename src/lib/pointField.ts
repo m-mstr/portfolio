@@ -1,4 +1,4 @@
-import { decayCurve } from "@/components/OpeningChart";
+import { reportingCurve } from "@/components/OpeningChart";
 
 // Speeds are pixels per frame.
 export const FIELD = {
@@ -34,9 +34,9 @@ export interface Box {
   readonly height: number;
 }
 
-// decayCurve draws in a 1000 x 100 box.
+// reportingCurve draws in a 1000 x 100 box.
 export function chartPoints(box: Box, count: number): Point[] {
-  return decayCurve(count).map(([x, y]) => ({
+  return reportingCurve(count).map(([x, y]) => ({
     x: box.left + (x / 1000) * box.width,
     y: box.top + (y / 100) * box.height,
   }));
