@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, test } from "vitest";
 
 import { SECTIONS, SITE } from "@/content/site";
@@ -49,5 +49,57 @@ describe("SiteHeader", () => {
     const resume = screen.getByRole("link", { name: /resume/i });
 
     expect(resume.getAttribute("href")).toBe(SITE.links.resume);
+  });
+
+  test("has a menu button that opens and closes the links on small screens", () => {
+    render(<SiteHeader />);
+    const button = screen.getByRole("button", { name: "Menu" });
+    const menu = document.getElementById(
+      button.getAttribute("aria-controls")!,
+    )!;
+
+    expect(button.getAttribute("aria-expanded")).toBe("false");
+    expect(within(menu).getByRole("navigation", { name: "Main" })).toBeTruthy();
+
+    fireEvent.click(button);
+    expect(button.getAttribute("aria-expanded")).toBe("true");
+    expect(menu.dataset.open).toBe("true");
+
+    fireEvent.click(button);
+    expect(button.getAttribute("aria-expanded")).toBe("false");
+    expect(menu.dataset.open).toBe("false");
+  });
+
+  test("closes the menu when a link is picked", () => {
+    render(<SiteHeader />);
+    const button = screen.getByRole("button", { name: "Menu" });
+    fireEvent.click(button);
+
+    fireEvent.click(screen.getByRole("link", { name: SECTIONS[0].label }));
+
+    expect(button.getAttribute("aria-expanded")).toBe("false");
+  });
+
+  test("closes the menu on Escape and puts focus back on the button", () => {
+    render(<SiteHeader />);
+    const button = screen.getByRole("button", { name: "Menu" });
+    fireEvent.click(button);
+    const link = screen.getByRole("link", { name: SECTIONS[0].label });
+    link.focus();
+
+    fireEvent.keyDown(link, { key: "Escape" });
+
+    expect(button.getAttribute("aria-expanded")).toBe("false");
+    expect(document.activeElement).toBe(button);
+  });
+
+  test("closes the menu on a tap outside it", () => {
+    render(<SiteHeader />);
+    const button = screen.getByRole("button", { name: "Menu" });
+    fireEvent.click(button);
+
+    fireEvent.click(document.body);
+
+    expect(button.getAttribute("aria-expanded")).toBe("false");
   });
 });

@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Sideways phones and other short screens. */
+@custom-variant short (@media (max-height: 500px));
+
 /* --line is decorative: never a button's or input's only edge (those need 3:1). */
 :root {
   color-scheme: light dark;
@@ -56,9 +59,19 @@
   --font-mono: var(--font-jetbrains-mono);
 }
 
-/* Clears the sticky header, which can wrap to three rows on phones. */
+/* The sticky header's height: shorter on short screens, to leave room for the opening. */
+:root {
+  --header: 3.5rem;
+}
+@media (max-height: 500px) {
+  :root {
+    --header: 2.75rem;
+  }
+}
+
+/* Clears the sticky header. */
 html {
-  scroll-padding-top: 7rem;
+  scroll-padding-top: calc(var(--header) + 1rem);
 }
 
 body {
@@ -131,10 +144,17 @@ body {
   }
 }
 
-/* Follows the pointer: --mx and --my are set by OpeningIntro.tsx. */
-[data-opening] {
+/* Follows the pointer: --mx and --my are set by OpeningIntro.tsx; until then, the screen's centre.
+   Reaches up behind the header (--header), so the intro, with the header hidden, shows no edge. */
+[data-opening]::before {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--header)) 0 0;
+  z-index: -20;
+  pointer-events: none;
   background: radial-gradient(
-    600px circle at var(--mx, 50%) var(--my, 40%),
+    600px circle at var(--mx, 50%)
+      calc(var(--my, 50svh - var(--header)) + var(--header)),
     var(--spot),
     transparent 60%
   );
@@ -261,11 +281,9 @@ body {
     opacity: 0;
   }
 
-  /* Drops back from its lifted spot only once it has faded out. */
+  /* OpeningIntro.tsx moves it back only once it has faded out (CHART_FADE_MS). */
   html[data-intro] [data-intro-chart] {
-    transition:
-      opacity 400ms,
-      transform 0s 400ms;
+    transition: opacity 400ms;
   }
 
   html:is([data-intro="typing"], [data-intro="result"], [data-intro="done"])

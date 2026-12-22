@@ -45,20 +45,21 @@ export function OpeningChart({
   const line = points.map(([x, y]) => `${x},${y}`).join(" ");
 
   return (
-    <figure className="px-[4%] pb-16 font-mono text-[13px]">
-      <p className="mb-2 font-semibold text-ink">{startLabel}</p>
-      <div className="relative">
-        {/* Sits just above the last dot, where the line ends. */}
-        <p className="absolute right-0 bottom-3 font-semibold text-ink">
+    <figure className="group flex flex-1 flex-col justify-center px-[4%] pt-[clamp(6px,2.5svh,32px)] pb-[clamp(8px,3svh,48px)] font-mono short:pt-1 short:pb-1 text-[clamp(11px,1.6svh,13px)]">
+      <p className="mb-2 font-semibold text-ink short:mb-1">{startLabel}</p>
+      {/* Takes the height the hero has left, within limits; no limit while the intro lifts it (data-lifted). */}
+      <div className="relative min-h-10 flex-1 basis-0 sm:max-h-[40svh] group-data-lifted:max-h-none">
+        {/* Sits just above the last dot: the line ends about 5% up from the bottom. */}
+        <p className="absolute right-0 bottom-[calc(5%+8px)] font-semibold text-ink">
           {endLabel}
         </p>
-        {/* Stretches to its box; non-scaling strokes keep the line and dots even. 96px on a 720px-tall screen, up to 220px. */}
+        {/* Stretches to its box; non-scaling strokes keep the line and dots even. */}
         <svg
           viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
           preserveAspectRatio="none"
           role="img"
           aria-label={description}
-          className="h-[clamp(96px,46svh_-_240px,220px)] w-full overflow-visible text-accent"
+          className="absolute inset-0 size-full overflow-visible text-accent"
         >
           <polyline
             points={line}
@@ -85,7 +86,7 @@ export function OpeningChart({
           ))}
         </svg>
       </div>
-      <figcaption className="mt-3 text-muted">{caption}</figcaption>
+      <figcaption className="mt-3 text-muted short:mt-1">{caption}</figcaption>
     </figure>
   );
 }

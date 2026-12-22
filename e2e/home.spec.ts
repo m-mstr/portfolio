@@ -74,20 +74,24 @@ test.describe("Home page", () => {
     );
   });
 
-  test("plays the reveal once a tile is mostly on screen, in both scroll directions", async ({
+  test("plays the reveal once 15% of the screen shows the tile, in both scroll directions", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 600 });
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto("/");
     await skipIntro(page);
-    // Needs a tile shorter than the screen, with page room below to scroll it fully off the top.
+    // Needs page room below to scroll the tile fully off the top.
     const tile = page.locator("#experience .reveal").nth(1);
-    const placeTopAt = (shareOfScreen: number) =>
-      tile.evaluate((element, share) => {
-        const top = element.getBoundingClientRect().top + window.scrollY;
-        window.scrollTo(0, top - window.innerHeight * share);
-      }, shareOfScreen);
+    const place = (edge: "top" | "bottom", shareOfScreen: number) =>
+      tile.evaluate(
+        (element, [edge, share]) => {
+          const box = element.getBoundingClientRect();
+          const y = (edge === "top" ? box.top : box.bottom) + window.scrollY;
+          window.scrollTo(0, y - window.innerHeight * Number(share));
+        },
+        [edge, shareOfScreen] as const,
+      );
 
     // Two frames: the observer has delivered any change by then.
     const settle = () =>
@@ -98,24 +102,26 @@ test.describe("Home page", () => {
           ),
       );
 
+    // From below: the line is 85% of the way down the screen.
     await expect(tile).toHaveAttribute("data-reveal", "hidden");
-    await placeTopAt(0.95);
+    await place("top", 0.9);
     await settle();
     await expect(tile).toHaveAttribute("data-reveal", "hidden");
-    await placeTopAt(0.3);
+    await place("top", 0.8);
     await expect(tile).toHaveAttribute("data-reveal", "shown");
-    await placeTopAt(-1);
+    // From above: the line is 15% of the way down.
+    await place("bottom", -0.1);
     await expect(tile).toHaveAttribute("data-reveal", "hidden");
     await expect(tile).toHaveAttribute("data-reveal-from", "above");
-    await placeTopAt(-0.4);
+    await place("bottom", 0.1);
     await settle();
     await expect(tile).toHaveAttribute("data-reveal", "hidden");
-    await placeTopAt(-0.1);
+    await place("bottom", 0.2);
     await expect(tile).toHaveAttribute("data-reveal", "shown");
     await expect(tile).toHaveAttribute("data-reveal-from", "above");
   });
 
-  test("reveals a tile taller than the screen once it covers most of it", async ({
+  test("reveals a tile taller than the screen once its top is 15% up the screen", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 375, height: 400 });
@@ -128,14 +134,38 @@ test.describe("Home page", () => {
     ).toBeGreaterThan(400);
     await tile.evaluate((element) => {
       const top = element.getBoundingClientRect().top + window.scrollY;
-      window.scrollTo(0, top - window.innerHeight * 0.6);
+      window.scrollTo(0, top - window.innerHeight * 0.9);
     });
+    await expect(tile).toHaveAttribute("data-reveal", "hidden");
 
-    // Small wheel steps, like real scrolling, so no jump skips past the plateau.
-    for (let step = 0; step < 70; step++) await page.mouse.wheel(0, 4);
+    // Small wheel steps, like real scrolling: 40px takes the top from 90% to 80% of the way down.
+    for (let step = 0; step < 10; step++) await page.mouse.wheel(0, 4);
 
     await expect(tile).toHaveAttribute("data-reveal", "shown");
   });
+
+  for (const width of [375, 1280]) {
+    test(`tabs through the header in the order it shows, left to right, at ${width}px wide`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 800 });
+      // Motion on, so the motion switch shows too.
+      await page.emulateMedia({ reducedMotion: "no-preference" });
+      await page.goto("/");
+
+      // Left edges of the header's visible links and buttons, in page (Tab) order.
+      const lefts = await page
+        .locator("header")
+        .evaluate((header) =>
+          [...header.querySelectorAll<HTMLElement>("a, button")]
+            .filter((element) => element.getClientRects().length > 0)
+            .map((element) => Math.round(element.getBoundingClientRect().left)),
+        );
+
+      expect(lefts.length).toBeGreaterThan(1);
+      expect(lefts).toEqual([...lefts].sort((a, b) => a - b));
+    });
+  }
 
   test("reveals the first tile after a header-menu jump on a phone", async ({
     page,
@@ -156,6 +186,7 @@ test.describe("Home page", () => {
     // Home scrolls smoothly; jumping mid-scroll would be carried back up.
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
 
+    await page.getByRole("button", { name: "Menu" }).click();
     await page
       .getByRole("navigation", { name: "Main" })
       .getByRole("link", { name: "Experience" })
@@ -268,6 +299,75 @@ test.describe("Home page", () => {
       await expect(link).toBeInViewport();
     }
   });
+
+  for (const [width, height] of [
+    [360, 740],
+    [390, 844],
+    [430, 932],
+    [667, 375],
+    [740, 360],
+    [844, 390],
+    [932, 430],
+    // Sideways phones with the browser's address bar showing.
+    [780, 304],
+    [844, 300],
+    [667, 290],
+    [768, 1024],
+    [1024, 1366],
+    [1024, 768],
+    [1280, 720],
+    [1366, 768],
+    [1440, 900],
+    [1920, 1080],
+  ] as const) {
+    test(`fits the whole opening on a ${width}x${height} screen, nothing overlapping`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height });
+      await page.goto("/");
+
+      const result = await page.evaluate(() => {
+        const box = (selector: string) =>
+          document.querySelector(selector)!.getBoundingClientRect();
+        const parts = {
+          location: box("[data-intro-copy] > p"),
+          name: box("h1"),
+          tagline: box("[data-intro-copy] > p:nth-of-type(2)"),
+          buttons: box("[data-intro-copy] > div"),
+          terminal: box("[data-terminal]"),
+          chartLabel: box("[data-intro-chart] figure > p"),
+          chart: box("[data-intro-chart] figure > div"),
+          caption: box("[data-intro-chart] figcaption"),
+        };
+        const entries = Object.entries(parts);
+        const overlaps = entries.flatMap(([a, ra], i) =>
+          entries
+            .slice(i + 1)
+            .filter(
+              ([, rb]) =>
+                ra.left < rb.right - 1 &&
+                rb.left < ra.right - 1 &&
+                ra.top < rb.bottom - 1 &&
+                rb.top < ra.bottom - 1,
+            )
+            .map(([b]) => `${a} and ${b}`),
+        );
+        return {
+          heroTop: box("[data-opening]").top,
+          heroBottom: box("[data-opening]").bottom,
+          copyBottom: box("[data-opening] > .grid").bottom,
+          screen: window.innerHeight,
+          overlaps,
+        };
+      });
+      expect(result.heroBottom).toBeLessThanOrEqual(result.screen + 0.5);
+      expect(result.overlaps).toEqual([]);
+      // The text and terminal take at least half the opening; the chart never more than the rest.
+      expect(result.copyBottom - result.heroTop).toBeGreaterThanOrEqual(
+        (result.heroBottom - result.heroTop) / 2 - 0.5,
+      );
+    });
+  }
 
   test("uses the self-hosted fonts", async ({ page }) => {
     await page.goto("/");
@@ -454,21 +554,271 @@ test.describe("Opening intro", () => {
     expect(painted).toBe(true);
   });
 
-  test("coming back from the case study shows the chart for 3s, then bursts into the field", async ({
+  for (const [label, width, height] of [
+    ["a phone held upright", 360, 740],
+    ["a phone held sideways", 844, 390],
+    ["a desktop", 1440, 900],
+  ] as const) {
+    test(`on ${label}, the terminal and chart fill the screen between its margins while the chart draws`, async ({
+      browser,
+      baseURL,
+    }) => {
+      const isPhone = label !== "a desktop";
+      const context = await browser.newContext({
+        baseURL,
+        viewport: { width, height },
+        isMobile: isPhone,
+        hasTouch: isPhone,
+        reducedMotion: "no-preference",
+      });
+      const page = await context.newPage();
+      await page.goto("/");
+      await expect(page.locator("html")).toHaveAttribute(
+        "data-intro",
+        "chart",
+        { timeout: 12_000 },
+      );
+      // The terminal glides into place over 450ms (globals.css).
+      await page.waitForTimeout(1_000);
+
+      const l = await page.evaluate(() => {
+        const box = (selector: string) =>
+          document.querySelector(selector)!.getBoundingClientRect();
+        return {
+          terminalTop: box("[data-terminal]").top,
+          terminalBottom: box("[data-terminal]").bottom,
+          chartTop: box("[data-intro-chart] figure > p").top,
+          chartBottom: box("[data-intro-chart] figure").bottom,
+          screen: window.innerHeight,
+        };
+      });
+      // Top and bottom margins: 15% of the screen's height, 8% on short screens (introLayout.ts).
+      const margin = l.screen * (l.screen <= 500 ? 0.08 : 0.15);
+      expect(l.terminalTop).toBeCloseTo(margin, 0);
+      expect(l.terminalBottom).toBeLessThanOrEqual(l.chartTop);
+      expect(l.chartBottom).toBeCloseTo(l.screen - margin, 0);
+      await context.close();
+    });
+  }
+
+  test("on a phone, the stars leave the intro's chart where it was drawn and glide down into their box", async ({
+    browser,
+    baseURL,
+  }) => {
+    const context = await browser.newContext({
+      baseURL,
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+      hasTouch: true,
+      reducedMotion: "no-preference",
+    });
+    const page = await context.newPage();
+    await page.goto("/");
+    await expect(page.locator("html")).toHaveAttribute("data-intro", "chart", {
+      timeout: 12_000,
+    });
+    await page.waitForFunction(
+      () => document.documentElement.dataset.intro === "done",
+      null,
+      { polling: "raf", timeout: 12_000 },
+    );
+
+    // Painted canvas pixels above the stars' box (the top of the chart's slot).
+    const starsAboveBox = () =>
+      page.evaluate(() => {
+        const canvas = document.querySelector<HTMLCanvasElement>(
+          "[data-opening] canvas",
+        )!;
+        const ratio = canvas.width / canvas.clientWidth;
+        const section = canvas.getBoundingClientRect();
+        const slot = document
+          .querySelector("[data-intro-chart]")!
+          .getBoundingClientRect();
+        const rows = Math.floor((slot.top - section.top - 12) * ratio);
+        const data = canvas
+          .getContext("2d")!
+          .getImageData(0, 0, canvas.width, rows).data;
+        let painted = 0;
+        for (let i = 3; i < data.length; i += 4) if (data[i] > 0) painted++;
+        return painted;
+      });
+
+    // Within the first part of the 900ms glide.
+    await expect
+      .poll(starsAboveBox, { timeout: 600, intervals: [50] })
+      .toBeGreaterThan(0);
+    await page.waitForTimeout(2_000);
+    expect(await starsAboveBox()).toBe(0);
+    await context.close();
+  });
+
+  test("on a phone, the break never flickers: no blank frame, no jump", async ({
+    browser,
+    baseURL,
+  }) => {
+    const context = await browser.newContext({
+      baseURL,
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+      hasTouch: true,
+      reducedMotion: "no-preference",
+    });
+    const page = await context.newPage();
+    await page.goto("/");
+    await expect(page.locator("html")).toHaveAttribute("data-intro", "chart", {
+      timeout: 12_000,
+    });
+
+    // Every frame from the break to 1s after: painted pixels and the stars' average height.
+    const frames = await page.evaluate(
+      () =>
+        new Promise<{ painted: number; y: number }[]>((done) => {
+          const canvas = document.querySelector<HTMLCanvasElement>(
+            "[data-opening] canvas",
+          )!;
+          const ctx = canvas.getContext("2d")!;
+          const out: { painted: number; y: number }[] = [];
+          let breakAt: number | null = null;
+          const step = (now: number) => {
+            if (document.documentElement.dataset.intro === "done") {
+              breakAt ??= now;
+              const data = ctx.getImageData(
+                0,
+                0,
+                canvas.width,
+                canvas.height,
+              ).data;
+              let painted = 0;
+              let ySum = 0;
+              for (let i = 3; i < data.length; i += 64) {
+                if (data[i] === 0) continue;
+                painted++;
+                ySum += Math.floor((i >> 2) / canvas.width);
+              }
+              const ratio = canvas.width / canvas.clientWidth;
+              out.push({ painted, y: painted ? ySum / painted / ratio : 0 });
+              if (now - breakAt > 1_000) return done(out);
+            }
+            requestAnimationFrame(step);
+          };
+          requestAnimationFrame(step);
+        }),
+    );
+
+    expect(frames.filter((f) => f.painted === 0)).toEqual([]);
+    const steps = frames.slice(1).map((f, i) => Math.abs(f.y - frames[i].y));
+    expect(Math.max(...steps)).toBeLessThan(20);
+    await context.close();
+  });
+
+  test("sizes the canvas to whole device pixels, rounded, on a fractional pixel ratio", async ({
+    browser,
+    baseURL,
+  }) => {
+    const context = await browser.newContext({
+      baseURL,
+      viewport: { width: 391, height: 845 },
+      deviceScaleFactor: 1.5,
+      reducedMotion: "no-preference",
+    });
+    const page = await context.newPage();
+    await page.goto("/");
+    await expect(page.locator("html")).toHaveAttribute("data-intro", "chart", {
+      timeout: 12_000,
+    });
+
+    // How far the canvas's pixels are from the section's size times 1.5, rounded; retried until the page sizes it.
+    const offBy = () =>
+      page
+        .locator("[data-opening] canvas")
+        .evaluate((canvas: HTMLCanvasElement) => {
+          const section = canvas.closest("[data-opening]")!;
+          return [
+            canvas.width - Math.round(section.clientWidth * 1.5),
+            canvas.height - Math.round(section.clientHeight * 1.5),
+          ];
+        });
+
+    await expect.poll(offBy).toEqual([0, 0]);
+    await context.close();
+  });
+
+  test("narrowing the window while the stars gather keeps the loop running", async ({
+    page,
+  }) => {
+    test.setTimeout(60_000);
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+    await expect(page.locator("html")).toHaveAttribute("data-intro", "done", {
+      timeout: 15_000,
+    });
+
+    // Partway through the gather: 10s of stars, then 1.5s gathering. Fewer stars fit the narrower width.
+    await page.waitForTimeout(10_600);
+    await page.setViewportSize({ width: 390, height: 844 });
+
+    await expect(page.locator("[data-opening]")).toHaveAttribute(
+      "data-field",
+      "chart",
+      { timeout: 5_000 },
+    );
+    expect(errors).toEqual([]);
+  });
+
+  test("on a phone, the loop's chart lands on the chart's own place", async ({
+    page,
+  }) => {
+    // Real time: the chart drops back from its lift with a CSS transition.
+    test.setTimeout(60_000);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+    await expect(page.locator("html")).toHaveAttribute("data-intro", "done", {
+      timeout: 15_000,
+    });
+    // 10s of stars, 1.5s gathering, then the chart hold.
+    await expect(page.locator("[data-opening]")).toHaveAttribute(
+      "data-field",
+      "chart",
+      { timeout: 15_000 },
+    );
+
+    // Share of the chart's dots that the canvas has painted over.
+    const covered = await page.evaluate(() => {
+      const canvas = document.querySelector<HTMLCanvasElement>(
+        "[data-opening] canvas",
+      )!;
+      const ctx = canvas.getContext("2d")!;
+      const box = canvas.getBoundingClientRect();
+      const ratio = canvas.width / box.width;
+      const dots = [
+        ...document.querySelectorAll("[data-intro-chart] svg line"),
+      ];
+      const painted = dots.filter((dot) => {
+        const r = dot.getBoundingClientRect();
+        const x = Math.round((r.left + r.width / 2 - box.left) * ratio);
+        const y = Math.round((r.top + r.height / 2 - box.top) * ratio);
+        return ctx.getImageData(x, y, 1, 1).data[3] > 0;
+      });
+      return painted.length / dots.length;
+    });
+    expect(covered).toBeGreaterThan(0.8);
+  });
+
+  test("coming back from the case study, the hero already shows drifting stars, not the chart and burst", async ({
     page,
   }) => {
     await page.goto("/projects/headache-weather");
     await page.getByRole("link", { name: /back to projects/i }).click();
+    await page.waitForURL(/#projects$/);
     await page.evaluate(() => window.scrollTo(0, 0));
-    const opening = page.locator("[data-opening]");
 
     await expect(page.locator("html")).toHaveAttribute("data-intro", "done");
-    await expect(opening).toHaveAttribute("data-field", "chart");
-    await expect.poll(() => opacity(page, "[data-intro-chart]")).toBe("1");
-
-    await expect(opening).not.toHaveAttribute("data-field", "chart", {
-      timeout: 5_000,
-    });
+    await expect(page.locator("[data-opening]")).not.toHaveAttribute(
+      "data-field",
+      "chart",
+    );
     await expect.poll(() => opacity(page, "[data-intro-chart]")).toBe("0");
   });
 

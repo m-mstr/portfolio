@@ -25,6 +25,7 @@ function Cursor({ mode }: { mode: CursorMode }) {
 
 type Props = {
   ref?: Ref<HTMLDivElement>;
+  className?: string;
   /** Typed so far. Leave out to show the finished query. */
   typed?: string;
   cursor: CursorMode;
@@ -34,6 +35,7 @@ type Props = {
 
 export function Terminal({
   ref,
+  className = "",
   typed,
   cursor,
   isResultShown,
@@ -44,7 +46,7 @@ export function Terminal({
     <div
       ref={ref}
       data-terminal
-      className="relative isolate w-full max-w-xl pb-[18px] font-mono text-[13px] leading-relaxed text-terminal-ink [font-variant-ligatures:none] sm:text-sm lg:w-auto lg:max-w-none lg:min-w-[520px]"
+      className={`${className} relative isolate pb-[1.3em] font-mono leading-normal text-terminal-ink [font-variant-ligatures:none]`}
     >
       {/* The box is a layer, so the intro can shorten it without moving the page. */}
       <div
@@ -54,13 +56,13 @@ export function Terminal({
       />
       <div
         aria-hidden="true"
-        className="mb-3 flex gap-1.5 border-b border-terminal-line px-3.5 py-3"
+        className="mb-[0.85em] flex gap-[0.4em] border-b border-terminal-line px-[1em] py-[0.85em]"
       >
-        <i className="size-[11px] rounded-full bg-terminal-line" />
-        <i className="size-[11px] rounded-full bg-terminal-line" />
-        <i className="size-[11px] rounded-full bg-terminal-line" />
+        <i className="size-[0.8em] rounded-full bg-terminal-line" />
+        <i className="size-[0.8em] rounded-full bg-terminal-line" />
+        <i className="size-[0.8em] rounded-full bg-terminal-line" />
       </div>
-      <pre className="relative mx-[18px] whitespace-pre-wrap text-terminal-accent">
+      <pre className="relative mx-[1.3em] whitespace-pre-wrap text-terminal-accent">
         {/* While typing, the full query keeps its space and stays readable to screen readers. */}
         <code className={isTyping ? "text-transparent" : undefined}>
           {OPENING.query}
@@ -75,12 +77,12 @@ export function Terminal({
         )}
       </pre>
       <div data-result={isResultShown ? "shown" : "hidden"}>
-        <p className="mx-[18px] mt-2 text-terminal-muted">
+        <p className="mx-[1.3em] mt-[0.6em] text-terminal-muted">
           1 row in set (0.01 sec)
         </p>
         <table
           aria-label="Query result"
-          className="mx-[18px] mt-2.5 w-[calc(100%-36px)] border-collapse"
+          className="mx-[1.3em] mt-[0.7em] w-[calc(100%-2.6em)] border-collapse"
         >
           <tbody>
             {RESULT.map(([column, value], index) => (
@@ -90,11 +92,11 @@ export function Terminal({
               >
                 <th
                   scope="row"
-                  className="w-[6.5em] border border-terminal-line px-2.5 py-1.5 text-left font-normal text-terminal-muted"
+                  className="w-[6.5em] border border-terminal-line px-[0.75em] py-[0.4em] text-left short:py-[0.25em] font-normal text-terminal-muted"
                 >
                   {column}
                 </th>
-                <td className="border border-terminal-line px-2.5 py-1.5">
+                <td className="border border-terminal-line px-[0.75em] py-[0.4em] short:py-[0.25em]">
                   {value}
                 </td>
               </tr>

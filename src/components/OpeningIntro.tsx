@@ -11,6 +11,7 @@ import {
 } from "react";
 
 import { OPENING } from "@/content/opening";
+import { placeIntro } from "@/lib/introLayout";
 import { introTimeline } from "@/lib/introTimeline";
 import { getMotion, subscribeMotion } from "@/lib/motion";
 import type { Point } from "@/lib/pointField";
@@ -21,11 +22,8 @@ import { type FieldStart, useIntroField } from "./useIntroField";
 // "static" is the finished hero with no intro: the server render, reduced motion, no JavaScript.
 type Stage = "static" | "typing" | "result" | "chart" | "done";
 
-const TERMINAL_SCALE = 1.08;
-// Matches the terminal's bottom padding.
-const TERMINAL_PAD_PX = 18;
-// Where the terminal sits while centred, as a share of the visible hero height.
-const CENTER_SHARE = 0.45;
+// The chart's fade-out at the burst (globals.css).
+const CHART_FADE_MS = 400;
 // The CSS failsafe shows the page at 12s; starting after that would hide it again.
 const LATEST_START_MS = 11_000;
 
@@ -47,7 +45,6 @@ export function OpeningIntro({ copy, chart }: Props) {
   const pointerRef = useRef<Point | null>(null);
   const timersRef = useRef<number[]>([]);
   const offsetRef = useRef({ x: 0, y: 0 });
-  const chartLiftRef = useRef(0);
   // Decided once: survives React's development double-run of effects.
   const shouldPlayRef = useRef<boolean | null>(null);
 
@@ -133,43 +130,62 @@ export function OpeningIntro({ copy, chart }: Props) {
     const terminal = terminalRef.current;
     const section = sectionRef.current;
     const chart = chartRef.current;
-    if (!terminal || !section || !chart) return;
+    const figure = chart?.firstElementChild as HTMLElement | null | undefined;
+    if (!terminal || !section || !chart || !figure) return;
     if (!isPlaying) {
       offsetRef.current = { x: 0, y: 0 };
-      chartLiftRef.current = 0;
       terminal.style.transform = "";
       terminal.style.removeProperty("--intro-cut");
-      chart.style.transform = "";
-      return;
+      // Once the chart has faded out, so the burst starts where it was shown.
+      const id = window.setTimeout(() => {
+        figure.removeAttribute("style");
+        delete figure.dataset.lifted;
+        chart.style.minHeight = "";
+      }, CHART_FADE_MS);
+      return () => window.clearTimeout(id);
     }
     const place = () => {
-      // On a tall hero (phones) the chart sits below the fold: lift it into view, padding included.
-      const bottom =
-        chart.getBoundingClientRect().bottom + chartLiftRef.current;
-      chartLiftRef.current = Math.max(0, bottom - window.innerHeight);
-      chart.style.transform = chartLiftRef.current
-        ? `translateY(${-chartLiftRef.current}px)`
-        : "";
-
       const pre = terminal.querySelector("pre");
       const cut =
         stage === "typing" && pre
           ? terminal.offsetHeight -
             (pre.offsetTop + pre.offsetHeight) -
-            TERMINAL_PAD_PX
+            parseFloat(getComputedStyle(terminal).paddingBottom)
           : 0;
+      // The page's width leaves out the scrollbar, so the terminal and the glow share a centre.
+      const screen = {
+        width: document.documentElement.clientWidth,
+        height: window.innerHeight,
+      };
+      const placement = placeIntro(
+        stage as "typing" | "result" | "chart",
+        screen,
+        { width: terminal.offsetWidth, height: terminal.offsetHeight },
+        cut,
+      );
       // Measured with the current move taken back out; scaling keeps the centre.
       const r = terminal.getBoundingClientRect();
-      const s = section.getBoundingClientRect();
       const centerX = r.left + r.width / 2 - offsetRef.current.x;
       const centerY = r.top + r.height / 2 - offsetRef.current.y;
-      const visible = Math.min(s.bottom, window.innerHeight) - s.top;
-      const x = s.left + s.width / 2 - centerX;
-      const y =
-        s.top + visible * CENTER_SHARE - centerY + (cut * TERMINAL_SCALE) / 2;
+      const x = screen.width / 2 - centerX;
+      const y = placement.centerY - centerY;
       offsetRef.current = { x, y };
       terminal.style.setProperty("--intro-cut", `${cut}px`);
-      terminal.style.transform = `translate(${x}px, ${y}px) scale(${TERMINAL_SCALE})`;
+      terminal.style.transform = `translate(${x}px, ${y}px) scale(${placement.scale})`;
+
+      if (!placement.chart) return;
+      // Lifted out of its slot to fill the screen below the terminal; the slot keeps its height.
+      if (figure.dataset.lifted === undefined)
+        chart.style.minHeight = `${chart.getBoundingClientRect().height}px`;
+      const s = section.getBoundingClientRect();
+      figure.dataset.lifted = "";
+      Object.assign(figure.style, {
+        position: "absolute",
+        left: "0",
+        right: "0",
+        top: `${placement.chart.top - s.top}px`,
+        height: `${placement.chart.height}px`,
+      });
     };
     place();
     window.addEventListener("resize", place);
@@ -228,24 +244,33 @@ export function OpeningIntro({ copy, chart }: Props) {
       onPointerLeave={() => {
         pointerRef.current = null;
       }}
-      className="relative isolate flex min-h-[calc(100svh-3rem)] flex-col overflow-hidden"
+      className="relative isolate flex min-h-[calc(100svh-var(--header))] flex-col overflow-x-clip"
     >
       <canvas
         ref={canvasRef}
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 -z-10 size-full"
       />
-      <div className="mx-auto grid w-full max-w-7xl flex-1 items-center gap-10 px-5 py-16 lg:grid-cols-[auto_auto] lg:justify-between">
-        <div data-intro-copy>{copy}</div>
+      {/* Upright phones: name beside tagline, then buttons, terminal. From sm: text left, terminal right. */}
+      {/* At least half the opening, so the chart never takes more than the rest. */}
+      <div className="mx-auto grid min-h-[calc((100svh-var(--header))/2)] w-full max-w-7xl content-center grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-[clamp(8px,1.8svh,20px)] px-5 pt-[clamp(8px,3svh,64px)] [grid-template-areas:'loc_loc'_'name_tag'_'btn_btn'_'term_term'] sm:grid-cols-[minmax(0,1fr)_auto] sm:grid-rows-[1fr_auto_auto_auto_auto_1fr] sm:gap-x-[clamp(24px,4vw,64px)] short:gap-y-1 short:pt-1 sm:[grid-template-areas:'._term'_'loc_term'_'name_term'_'tag_term'_'btn_term'_'._term']">
+        <div data-intro-copy className="contents">
+          {copy}
+        </div>
         <Terminal
           ref={terminalRef}
+          className="w-full self-center text-[clamp(11px,min(3.3vw,1.85svh),14px)] [grid-area:term] sm:w-[clamp(280px,44vw,560px)] short:w-[min(35em,56vw)] short:text-[clamp(9px,min(1.5vw,3.1svh),14px)] short:leading-snug"
           typed={isPlaying ? typed : undefined}
           cursor={isBlinking ? "blink" : "solid"}
           isResultShown={stage !== "typing"}
           rowsShown={rowsShown}
         />
       </div>
-      <div ref={chartRef} data-intro-chart>
+      <div
+        ref={chartRef}
+        data-intro-chart
+        className="flex min-h-0 flex-1 flex-col"
+      >
         {chart}
       </div>
       {isPlaying && (
