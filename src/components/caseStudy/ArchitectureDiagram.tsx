@@ -10,10 +10,11 @@ import {
 } from "react";
 
 import type { DiagramStage } from "@/content/caseStudy";
-import { getMotion } from "@/lib/motion";
+import { getMotion, subscribeMotion } from "@/lib/motion";
 
-// Share of the diagram on screen before it plays.
-const PLAY_SHARE = 0.4;
+// Plays once its top is 15% of the way up the screen, as the home page's tiles do.
+const PLAY_SHARE = 0.15;
+const PLAY_MARGIN = `0px 0px -${PLAY_SHARE * 100}% 0px`;
 
 interface Props {
   stages: readonly DiagramStage[];
@@ -40,14 +41,15 @@ export function ArchitectureDiagram({ stages, caption }: Props) {
   const ref = useRef<HTMLElement>(null);
   const [state, setState] = useState<"waiting" | "shown">();
 
-  // A layout effect: a diagram already in view never flashes before hiding.
+  // A layout effect, and one already in view stays shown: the page's first paint has it visible.
   useLayoutEffect(() => {
     const figure = ref.current;
     if (
       !figure ||
       typeof IntersectionObserver !== "function" ||
       matchMedia("(prefers-reduced-motion: reduce)").matches ||
-      getMotion() === "off"
+      getMotion() === "off" ||
+      figure.getBoundingClientRect().top < innerHeight * (1 - PLAY_SHARE)
     ) {
       return;
     }
@@ -58,10 +60,19 @@ export function ArchitectureDiagram({ stages, caption }: Props) {
         setState("shown");
         observer.disconnect();
       },
-      { threshold: PLAY_SHARE },
+      { rootMargin: PLAY_MARGIN },
     );
     observer.observe(figure);
-    return () => observer.disconnect();
+    // Motion switched off while it waits: show it all, no build.
+    const unsubscribe = subscribeMotion(() => {
+      if (getMotion() !== "off") return;
+      observer.disconnect();
+      setState(undefined);
+    });
+    return () => {
+      observer.disconnect();
+      unsubscribe();
+    };
   }, []);
 
   return (

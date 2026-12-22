@@ -2,30 +2,30 @@
 
 import { useEffect } from "react";
 
-// Share of a tile (or of the screen, for taller tiles) visible before it reveals.
-const REVEAL_SHARE = 0.6;
+// A tile reveals once its top is this share of the way up the screen.
+const REVEAL_SHARE = 0.15;
 
 interface RevealState {
   reveal?: "hidden" | "shown";
   from?: "above" | "below";
 }
 
-/** Share of a tile the screen can show at once. */
-export function fillRatio(tileHeight: number, screenHeight: number): number {
+/** Share of a tile that must be on screen before it reveals: the strip at the screen's bottom, or all of a shorter tile. */
+export function revealRatio(tileHeight: number, screenHeight: number): number {
   if (!(tileHeight > 0)) return 1;
-  return Math.min(1, Math.max(0, screenHeight / tileHeight));
+  return Math.min(1, Math.max(0, (REVEAL_SHARE * screenHeight) / tileHeight));
 }
 
 export function revealState(
   entry: IntersectionObserverEntry,
-  fullRatio: number,
+  needed: number,
 ): RevealState {
   const from =
     entry.boundingClientRect.top < (entry.rootBounds?.top ?? 0)
       ? "above"
       : "below";
   if (!entry.isIntersecting) return { reveal: "hidden", from };
-  return entry.intersectionRatio >= fullRatio * REVEAL_SHARE
+  return entry.intersectionRatio >= needed
     ? { reveal: "shown", from }
     : { from };
 }
@@ -71,17 +71,17 @@ export function RevealOnScroll() {
     const observers = new Map<HTMLElement, IntersectionObserver>();
     const measured = new Map<HTMLElement, string>();
 
-    // One observer per tile: a tile taller than the screen tops out below
-    // ratio 1, so its threshold depends on its own height.
+    // One observer per tile: the share it needs depends on its own height.
     const watch = (tile: HTMLElement) => {
       const size = `${tile.offsetHeight}x${window.innerHeight}`;
       if (measured.get(tile) === size) return;
       measured.set(tile, size);
       observers.get(tile)?.disconnect();
-      const full = fillRatio(tile.offsetHeight, window.innerHeight);
+      const needed = revealRatio(tile.offsetHeight, window.innerHeight);
       const observer = new IntersectionObserver(
-        (entries) => entries.forEach((e) => apply(tile, revealState(e, full))),
-        { threshold: [0, full * REVEAL_SHARE] },
+        (entries) =>
+          entries.forEach((e) => apply(tile, revealState(e, needed))),
+        { threshold: [0, needed] },
       );
       observer.observe(tile);
       observers.set(tile, observer);

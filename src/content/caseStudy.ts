@@ -1,4 +1,4 @@
-// The headache-weather case study. Describe only what's merged to that repo's main.
+// The headache-weather case study: only what's merged to that repo's main.
 
 export interface DiagramStage {
   readonly name: string;
