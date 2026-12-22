@@ -3,35 +3,28 @@ const HEIGHT = 100;
 const POINTS = 90;
 const MAX_HOURS = 6;
 
-// The story, not a timeline: manual reports, a big drop, a low plateau, then near zero.
-// "at" is the share of the width; hours are manual reporting hours a day.
-const STEPS = [
-  { at: 0, hours: 5 },
-  { at: 0.2, hours: 5 },
-  { at: 0.28, hours: 0.5 },
-  { at: 0.6, hours: 0.5 },
-  { at: 0.68, hours: 0.05 },
-  { at: 1, hours: 0.05 },
-] as const;
+// The story, not a timeline: a short manual stretch, then a long, steady fall to near zero.
+const MANUAL_HOURS = 5.6;
+const FLOOR_HOURS = 0.05;
+// Shares of the width: the manual stretch ends, then the fall reaches the floor.
+const FALL_FROM = 0.1;
+const FALL_TO = 0.9;
+// Above 1, the fall is steeper early and eases into the floor.
+const FALL_CURVE = 1.8;
 
 function hoursAt(t: number): number {
-  const i = STEPS.findIndex((step) => step.at >= t);
-  if (i <= 0) return STEPS[0].hours;
-  const from = STEPS[i - 1];
-  const to = STEPS[i];
-  const k = (t - from.at) / (to.at - from.at);
-  const eased = k * k * (3 - 2 * k);
-  return from.hours + (to.hours - from.hours) * eased;
+  if (t < FALL_FROM) return MANUAL_HOURS;
+  const k = Math.min(1, (t - FALL_FROM) / (FALL_TO - FALL_FROM));
+  return FLOOR_HOURS + (MANUAL_HOURS - FLOOR_HOURS) * (1 - k) ** FALL_CURVE;
 }
 
 /** Points along the story, in a 1000 x 100 box with y pointing down. */
 export function reportingCurve(count: number): [number, number][] {
   return Array.from({ length: count }, (_, index) => {
     const t = index / (count - 1);
-    const hours = hoursAt(t);
     // A slight wobble, bigger while reporting was manual (4–6 hrs).
-    const wobble = Math.sin(index * 1.7) * (t < 0.2 ? 0.35 : 0.02);
-    return [t * WIDTH, 96 - ((hours + wobble) / MAX_HOURS) * 92];
+    const wobble = Math.sin(index * 1.7) * (t < FALL_FROM ? 0.3 : 0.03);
+    return [t * WIDTH, 96 - ((hoursAt(t) + wobble) / MAX_HOURS) * 92];
   });
 }
 
@@ -59,13 +52,13 @@ export function OpeningChart({
         <p className="absolute right-0 bottom-3 font-semibold text-ink">
           {endLabel}
         </p>
-        {/* Stretches to its box; non-scaling strokes keep the line and dots even. */}
+        {/* Stretches to its box; non-scaling strokes keep the line and dots even. 96px on a 720px-tall screen, up to 220px. */}
         <svg
           viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
           preserveAspectRatio="none"
           role="img"
           aria-label={description}
-          className="h-20 w-full overflow-visible text-accent sm:h-24"
+          className="h-[clamp(96px,46svh_-_240px,220px)] w-full overflow-visible text-accent"
         >
           <polyline
             points={line}

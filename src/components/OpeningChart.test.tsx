@@ -21,17 +21,22 @@ describe("reportingCurve", () => {
     }
   });
 
-  test("drops to a low plateau, then to near zero at the end", () => {
-    const plateau = ys(0.32, 0.58);
-    const end = ys(0.75, 1);
+  test("falls steadily, with no sudden cliff", () => {
+    const falling = ys(0.1, 1);
 
-    for (const y of plateau) expect(y).toBeGreaterThan(80);
-    for (const y of end) expect(y).toBeGreaterThan(Math.max(...plateau));
+    falling.slice(1).forEach((y, i) => expect(y - falling[i]).toBeLessThan(4));
+  });
+
+  test("is well into its fall by the middle and near zero at the end", () => {
+    const [middle] = ys(0.5, 0.52);
+
+    expect(middle).toBeGreaterThan(55);
+    expect(middle).toBeLessThan(85);
     expect(points.at(-1)![1]).toBeGreaterThan(94);
   });
 
-  test("never rises again once the first drop is done", () => {
-    const after = ys(0.3, 1);
+  test("never rises again once the fall begins", () => {
+    const after = ys(0.12, 1);
 
     after
       .slice(1)
