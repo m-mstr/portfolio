@@ -38,13 +38,19 @@ function Copy() {
         <span className="block">{rest.join(" ")}</span>
       </h1>
       <Tagline />
-      <div className="mt-6">
+      <div className="mt-6 flex flex-wrap gap-3">
         <Link
           href="/#projects"
           className="inline-flex rounded-xl border border-transparent bg-ink px-4 py-2.5 font-bold text-page transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           See my work ↓
         </Link>
+        <a
+          href={SITE.links.resume}
+          className="inline-flex rounded-xl border border-ink px-4 py-2.5 font-bold text-ink transition hover:bg-ink hover:text-page focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        >
+          Resume
+        </a>
       </div>
     </>
   );

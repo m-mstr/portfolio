@@ -42,4 +42,12 @@ describe("SiteHeader", () => {
       screen.getByRole("link", { name: "LinkedIn" }).getAttribute("href"),
     ).toBe(SITE.links.linkedin);
   });
+
+  test("links to the resume PDF", () => {
+    render(<SiteHeader />);
+
+    const resume = screen.getByRole("link", { name: /resume/i });
+
+    expect(resume.getAttribute("href")).toBe(SITE.links.resume);
+  });
 });

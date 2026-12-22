@@ -40,6 +40,12 @@ export function SiteHeader() {
               </li>
             </ul>
           </nav>
+          <a
+            href={SITE.links.resume}
+            className="rounded-lg border border-accent px-3 py-1 text-sm font-semibold text-accent transition-colors hover:bg-accent hover:text-page focus-visible:bg-accent focus-visible:text-page"
+          >
+            Resume
+          </a>
           <MotionToggle />
         </div>
       </div>

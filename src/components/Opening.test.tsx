@@ -62,4 +62,12 @@ describe("Opening", () => {
       expect(screen.getByText(label)).toBeDefined();
     }
   });
+
+  test("offers the resume next to the work", () => {
+    render(<Opening />);
+
+    const resume = screen.getByRole("link", { name: /resume/i });
+
+    expect(resume.getAttribute("href")).toBe(SITE.links.resume);
+  });
 });
