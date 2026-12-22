@@ -35,7 +35,7 @@ test.describe("Home page", () => {
     await page.goto("/");
 
     await expect(page).toHaveTitle(
-      "Matt Mister | Data analyst building toward data and software engineering",
+      "Matt Mister | Data analyst building toward analytics and software engineering",
     );
   });
 
@@ -81,8 +81,8 @@ test.describe("Home page", () => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto("/");
     await skipIntro(page);
-    // Needs page room below to scroll fully off the top.
-    const tile = page.locator("#experience .reveal").first();
+    // Needs a tile shorter than the screen, with page room below to scroll it fully off the top.
+    const tile = page.locator("#experience .reveal").nth(1);
     const placeTopAt = (shareOfScreen: number) =>
       tile.evaluate((element, share) => {
         const top = element.getBoundingClientRect().top + window.scrollY;

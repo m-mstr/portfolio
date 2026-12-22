@@ -1,6 +1,6 @@
 export const SITE = {
   name: "Matt Mister",
-  tagline: "Data analyst building toward data and software engineering.",
+  tagline: "Data analyst building toward analytics and software engineering.",
   location: "Maryland, US · remote",
   links: {
     github: "https://github.com/m-mstr",
