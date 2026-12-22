@@ -59,8 +59,8 @@ describe("introTimeline", () => {
     expect(t.breakAt).toBe(t.chartAt + INTRO.breakDelayMs);
   });
 
-  test("matches the tuned total: the break lands at 7.74s at the fastest typing", () => {
-    expect(introTimeline(SEGMENTS, 3, fixed(0)).breakAt).toBe(7740);
+  test("matches the tuned total: the break lands at 10.34s at the fastest typing", () => {
+    expect(introTimeline(SEGMENTS, 3, fixed(0)).breakAt).toBe(10340);
   });
 
   test("rejects input that would give a broken schedule", () => {

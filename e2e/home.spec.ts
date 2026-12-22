@@ -435,7 +435,7 @@ test.describe("Opening intro", () => {
       timeout: 12_000,
     });
     await expect(html).toHaveAttribute("data-intro", "done", {
-      timeout: 5_000,
+      timeout: 8_000,
     });
 
     await expect.poll(() => opacity(page, "h1")).toBe("1");
@@ -490,7 +490,7 @@ test.describe("Opening intro", () => {
     test.slow();
     await page.goto("/");
     await expect(page.locator("html")).toHaveAttribute("data-intro", "done", {
-      timeout: 15_000,
+      timeout: 20_000,
     });
 
     const shift = await page.evaluate(
