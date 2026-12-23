@@ -860,6 +860,10 @@ test.describe("Opening intro", () => {
     await expect(page.locator("html")).toHaveAttribute("data-intro", "done", {
       timeout: 20_000,
     });
+    // The chart goes back to its slot after the intro: that move must not count either.
+    await expect(
+      page.locator("[data-intro-chart] > figure"),
+    ).not.toHaveAttribute("data-lifted");
 
     const shift = await page.evaluate(
       () =>

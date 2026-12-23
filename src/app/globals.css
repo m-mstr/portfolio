@@ -59,7 +59,7 @@
   --font-mono: var(--font-jetbrains-mono);
 }
 
-/* The sticky header's height: shorter on short screens, to leave room for the opening. */
+/* Shorter on short screens, to leave room for the opening. */
 :root {
   --header: 3.5rem;
 }
@@ -69,7 +69,6 @@
   }
 }
 
-/* Clears the sticky header. */
 html {
   scroll-padding-top: calc(var(--header) + 1rem);
 }
@@ -281,7 +280,7 @@ body {
     opacity: 0;
   }
 
-  /* OpeningIntro.tsx moves it back only once it has faded out (CHART_FADE_MS). */
+  /* OpeningIntro.tsx moves it back only once this fade has finished. */
   html[data-intro] [data-intro-chart] {
     transition: opacity 400ms;
   }

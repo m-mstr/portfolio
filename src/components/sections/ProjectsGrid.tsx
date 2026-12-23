@@ -6,7 +6,6 @@ interface ProjectsGridProps {
   projects: readonly Project[];
 }
 
-// Every project takes a full row: everything but the details on the left, details on the right.
 export function ProjectsGrid({ projects }: ProjectsGridProps) {
   return (
     <div className="grid gap-4">

@@ -22,7 +22,6 @@ jobs:
     timeout-minutes: 15
 
     steps:
-      # Actions pinned to commit hashes; the trailing comment names the release.
       - name: Check out the code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -96,9 +95,7 @@ jobs:
         run: pnpm build
 
       - name: Run Lighthouse
-        # lighthouserc.json: 5 runs; fails if a median is below 95 (performance: 85).
-        # Performance is lower because the hero waits for the intro's JavaScript;
-        # layout shift (max 0.1) and blocking time (max 200ms) are checked on their own.
+        # Performance has a lower minimum because the hero waits for the intro's JavaScript.
         run: pnpm exec lhci autorun
 
       - name: Save the Lighthouse reports
