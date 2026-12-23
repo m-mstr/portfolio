@@ -22,8 +22,6 @@ import { type FieldStart, useIntroField } from "./useIntroField";
 // "static" is the finished hero with no intro: the server render, reduced motion, no JavaScript.
 type Stage = "static" | "typing" | "result" | "chart" | "done";
 
-// The chart's fade-out at the burst (globals.css).
-const CHART_FADE_MS = 400;
 // The CSS failsafe shows the page at 12s; starting after that would hide it again.
 const LATEST_START_MS = 11_000;
 
@@ -136,13 +134,18 @@ export function OpeningIntro({ copy, chart }: Props) {
       offsetRef.current = { x: 0, y: 0 };
       terminal.style.transform = "";
       terminal.style.removeProperty("--intro-cut");
-      // Once the chart has faded out, so the burst starts where it was shown.
-      const id = window.setTimeout(() => {
+      // Once the chart has fully faded out, so the burst starts where it was shown; a move while it shows at all is a layout shift.
+      let isCancelled = false;
+      const fades = chart.getAnimations?.() ?? [];
+      void Promise.allSettled(fades.map((fade) => fade.finished)).then(() => {
+        if (isCancelled) return;
         figure.removeAttribute("style");
         delete figure.dataset.lifted;
         chart.style.minHeight = "";
-      }, CHART_FADE_MS);
-      return () => window.clearTimeout(id);
+      });
+      return () => {
+        isCancelled = true;
+      };
     }
     const place = () => {
       const pre = terminal.querySelector("pre");
@@ -193,7 +196,6 @@ export function OpeningIntro({ copy, chart }: Props) {
   }, [stage, isPlaying]);
 
   // Any key, a scroll, or a click anywhere (the hidden header included) skips.
-  // The Skip button is the labelled way.
   useEffect(() => {
     if (!isPlaying) return;
     window.addEventListener("keydown", finish);

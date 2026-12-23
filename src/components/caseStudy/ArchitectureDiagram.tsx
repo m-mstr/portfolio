@@ -36,7 +36,6 @@ function wrappable(name: string): ReactNode {
 }
 const step = (n: number) => ({ "--step": n }) as CSSProperties;
 
-/** Stages build in left to right the first time it scrolls into view. */
 export function ArchitectureDiagram({ stages, caption }: Props) {
   const ref = useRef<HTMLElement>(null);
   const [state, setState] = useState<"waiting" | "shown">();

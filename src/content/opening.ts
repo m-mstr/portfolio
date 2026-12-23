@@ -5,7 +5,6 @@ export interface OpeningContent {
   readonly highlight: string;
   /** Typed in this order on load; each pause is counted in cursor blinks. */
   readonly typing: readonly TypedSegment[];
-  /** The typing joined: the finished query. */
   readonly query: string;
   readonly result: { readonly role: string; readonly focus: string };
   readonly chart: {

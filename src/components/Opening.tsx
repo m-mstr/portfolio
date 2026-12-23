@@ -26,7 +26,7 @@ function Tagline() {
   );
 }
 
-/** The hero's text: what the intro brings in once the chart breaks apart. Each part is placed by the hero's grid (OpeningIntro). */
+/** Each part is placed by the hero's grid in OpeningIntro. */
 function Copy() {
   const [first, ...rest] = SITE.name.split(" ");
   return (
