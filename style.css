@@ -1,0 +1,83 @@
+@font-face {
+  font-family: "Adwaita Sans";
+  src: url("fonts/AdwaitaSans-Latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("fonts/JetBrainsMono-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("fonts/JetBrainsMono-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+:root {
+  color-scheme: light dark;
+  --page: #eef0f6; --tile: #ffffff; --line: #d3d8e6; --ink: #0d1020; --muted: #4a5068;
+  --accent: #0369a1; --highlight: #bae6fd; --on-highlight: #0d1020;
+  --spot: rgb(3 105 161 / 0.1); --dot: rgb(13 16 32 / 0.5);
+  --terminal: #0d1020; --terminal-ink: #e8ecf8; --terminal-accent: #7dd3fc;
+  --terminal-muted: #9aa3bd; --terminal-line: #2b3349;
+  --sans: "Adwaita Sans", Inter, system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #06080e; --tile: #11141f; --line: #232a3d; --ink: #eef1fa; --muted: #9aa3bd;
+    --accent: #7dd3fc; --highlight: #7dd3fc; --spot: rgb(125 211 252 / 0.1);
+    --dot: rgb(210 220 255 / 0.6); --terminal: #0b0e18;
+  }
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  min-height: 100svh;
+  background: radial-gradient(600px circle at 50% 40%, var(--spot), transparent 60%), var(--page);
+  color: var(--ink); font-family: var(--sans); line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.label {
+  font-family: var(--mono); font-size: 11px; font-weight: 700;
+  letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted);
+}
+.buttons { display: flex; flex-wrap: wrap; gap: 12px; }
+.button {
+  display: inline-flex; justify-content: center; border: 1px solid var(--ink);
+  border-radius: 12px; padding: 10px 16px; font-weight: 700; text-decoration: none;
+  transition: opacity 150ms, background 150ms, color 150ms;
+}
+.button.solid { background: var(--ink); color: var(--page); }
+.button.solid:hover { opacity: 0.9; }
+.button.outline:hover { background: var(--ink); color: var(--page); }
+mark {
+  border-radius: 6px; background: var(--highlight); color: var(--on-highlight);
+  padding: 0 6px; box-decoration-break: clone; -webkit-box-decoration-break: clone;
+}
+.cursor {
+  display: inline-block; width: 0.6em; height: 1.15em; vertical-align: text-bottom;
+  background: var(--terminal-accent); animation: blink 1s steps(1) infinite;
+}
+@keyframes blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+main { min-height: 100svh; display: grid; place-content: center; gap: 28px; padding: 32px 20px; justify-items: center; text-align: center; }
+h1 { margin: 6px 0 0; font-size: clamp(40px, 8vw, 72px); line-height: 0.9; letter-spacing: -0.055em; }
+.terminal { width: min(560px, 100%); text-align: left; font-family: var(--mono); font-size: clamp(13px, 2.4vw, 15px); color: var(--terminal-ink); background: var(--terminal); border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 30px 80px -30px rgb(0 0 0 / 0.6); padding-bottom: 1.3em; font-variant-ligatures: none; }
+.bar { display: flex; gap: 0.4em; padding: 0.85em 1em; border-bottom: 1px solid var(--terminal-line); margin-bottom: 0.85em; }
+.bar i { width: 0.8em; height: 0.8em; border-radius: 50%; background: var(--terminal-line); }
+pre { margin: 0 1.3em; color: var(--terminal-accent); white-space: pre-wrap; font: inherit; }
+.rows { margin: 0.6em 1.3em 0; color: var(--terminal-muted); }
+table { margin: 0.7em 1.3em 0; width: calc(100% - 2.6em); border-collapse: collapse; }
+th, td { border: 1px solid var(--terminal-line); padding: 0.4em 0.75em; text-align: left; }
+th { width: 6.5em; font-weight: 400; color: var(--terminal-muted); }
+td a { color: var(--terminal-accent); text-underline-offset: 3px; }
+td a { white-space: nowrap; }
+@media (max-width: 480px) { .terminal { font-size: 12px; } th, td { padding: 0.4em 0.55em; } th { width: auto; } }
