@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArchitectureDiagram } from "@/components/caseStudy/ArchitectureDiagram";
 import { RevealOnScroll } from "@/components/RevealOnScroll";
 import {
+  CHIP_ROW,
   HIGHLIGHT_CHIP,
   LABEL,
   PageSection,
@@ -54,7 +55,7 @@ const SECTIONS = [
     section: { id: "decisions", label: "Key decisions" },
     content: (
       // An odd last tile takes the full row.
-      <div className="grid gap-4 md:grid-cols-2 md:[&>:last-child:nth-child(odd)]:col-span-2">
+      <div className="grid gap-5 md:grid-cols-2 md:[&>:last-child:nth-child(odd)]:col-span-2">
         {CASE_STUDY.decisions.map((decision) => (
           <article
             key={decision.title}
@@ -108,7 +109,7 @@ export default function CaseStudy() {
         <p className="max-w-3xl text-lg text-muted">
           {HEADACHE_WEATHER.summary}
         </p>
-        <ul aria-label="Tools" className="flex flex-wrap gap-2">
+        <ul aria-label="Tools" className={CHIP_ROW}>
           {HEADACHE_WEATHER.stack.map((tool) => (
             <li key={tool} className={HIGHLIGHT_CHIP}>
               {tool}
