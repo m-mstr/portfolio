@@ -260,8 +260,10 @@ body {
     transition: opacity 300ms;
   }
 
+  /* At once: the server-rendered table is hidden as the terminal appears. */
   [data-result="hidden"] {
     opacity: 0;
+    transition: none;
   }
 
   [data-row] {
