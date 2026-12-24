@@ -2,7 +2,7 @@ import type { CSSProperties, ReactNode } from "react";
 
 // Phones: 15px card text (16px stays for the page's main text) and a little less padding.
 export const TILE =
-  "reveal rounded-2xl border border-line bg-tile p-6 max-sm:p-5 max-sm:text-[15px]";
+  "reveal rounded-2xl border border-line bg-tile p-8 lg:p-10 max-sm:p-5 max-sm:text-[15px]";
 
 /** 0 = left tile in a row, 1 = right (reveals later). */
 export function revealStep(step: 0 | 1): CSSProperties {
@@ -10,6 +10,7 @@ export function revealStep(step: 0 | 1): CSSProperties {
 }
 
 const CHIP_SHAPE = "rounded-full border px-2.5 py-0.5 font-mono text-xs";
+export const CHIP_ROW = "flex flex-wrap gap-2.5";
 export const CHIP = `${CHIP_SHAPE} border-line text-ink`;
 export const HIGHLIGHT_CHIP = `${CHIP_SHAPE} border-highlight bg-highlight text-on-highlight`;
 

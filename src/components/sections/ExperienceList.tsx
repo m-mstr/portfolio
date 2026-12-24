@@ -9,13 +9,13 @@ interface ExperienceListProps {
 
 export function ExperienceList({ jobs }: ExperienceListProps) {
   return (
-    <div className="grid gap-4">
+    <div className="grid gap-5">
       {jobs.map((job, jobIndex) => (
         <article
           key={jobIndex}
-          className={`${TILE} grid gap-6 md:grid-cols-[14rem_1fr]`}
+          className={`${TILE} grid gap-8 md:grid-cols-[14rem_1fr]`}
         >
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-col gap-2">
             <h3 className="text-lg font-semibold text-ink">
               {job.organization}
             </h3>
@@ -28,7 +28,7 @@ export function ExperienceList({ jobs }: ExperienceListProps) {
               return (
                 <li
                   key={index}
-                  className={`relative pl-6 ${isLast ? "" : "pb-6"}`}
+                  className={`relative pl-6 ${isLast ? "" : "pb-8"}`}
                 >
                   <span
                     aria-hidden="true"
@@ -41,10 +41,10 @@ export function ExperienceList({ jobs }: ExperienceListProps) {
                     />
                   )}
                   <h4 className="font-semibold text-ink">{role.title}</h4>
-                  <p className="font-mono text-xs text-muted">
+                  <p className="mt-1 font-mono text-xs text-muted">
                     {formatRange(role.start, role.end)}
                   </p>
-                  <ul className="mt-2 list-disc space-y-1.5 pl-5 text-muted marker:text-line">
+                  <ul className="mt-4 list-disc space-y-2.5 pl-5 text-muted marker:text-line">
                     {role.points.map((point, i) => (
                       <li key={i}>{point}</li>
                     ))}

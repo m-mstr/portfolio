@@ -870,14 +870,18 @@ test.describe("Opening intro", () => {
             Number(getComputedStyle(table).opacity);
           seen.push(shown);
         }
-        if (html.dataset.intro !== "result") requestAnimationFrame(tick);
+        if (!/^(result|chart|done)$/.test(html.dataset.intro ?? ""))
+          requestAnimationFrame(tick);
       };
       requestAnimationFrame(tick);
     });
     await page.goto("/");
-    await expect(page.locator("html")).toHaveAttribute("data-intro", "result", {
-      timeout: 20_000,
-    });
+    // "result" lasts only 650ms, so any later stage counts.
+    await expect(page.locator("html")).toHaveAttribute(
+      "data-intro",
+      /^(result|chart|done)$/,
+      { timeout: 20_000 },
+    );
 
     const seen = await page.evaluate(
       () => (window as unknown as { tableSeen: number[] }).tableSeen,
