@@ -1,6 +1,6 @@
 import type { SkillGroup } from "@/content/skills";
 
-import { CHIP, LABEL, TILE, revealStep } from "./PageSection";
+import { CHIP, CHIP_ROW, LABEL, TILE, revealStep } from "./PageSection";
 
 const SPANS = [
   "sm:col-span-4",
@@ -15,7 +15,7 @@ interface SkillsGridProps {
 
 export function SkillsGrid({ groups }: SkillsGridProps) {
   return (
-    <div className="grid gap-4 sm:grid-cols-6">
+    <div className="grid gap-5 sm:grid-cols-6">
       {groups.map((group, index) => {
         const labelId = `skill-group-${index}`;
         return (
@@ -28,7 +28,7 @@ export function SkillsGrid({ groups }: SkillsGridProps) {
             <p id={labelId} className={LABEL}>
               {group.name}
             </p>
-            <ul aria-labelledby={labelId} className="mt-3 flex flex-wrap gap-2">
+            <ul aria-labelledby={labelId} className={`mt-5 ${CHIP_ROW}`}>
               {group.skills.map((skill, i) => (
                 <li key={i} className={CHIP}>
                   {skill}

@@ -1,6 +1,6 @@
 import type { Project } from "@/content/projects";
 
-import { CHIP, HIGHLIGHT_CHIP, LABEL, TILE } from "./PageSection";
+import { CHIP, CHIP_ROW, HIGHLIGHT_CHIP, LABEL, TILE } from "./PageSection";
 
 interface ProjectsGridProps {
   projects: readonly Project[];
@@ -8,14 +8,14 @@ interface ProjectsGridProps {
 
 export function ProjectsGrid({ projects }: ProjectsGridProps) {
   return (
-    <div className="grid gap-4">
+    <div className="grid gap-5">
       {projects.map((project, index) => {
         const isFeatured = project.featured === true;
 
         return (
           <article
             key={index}
-            className={`${TILE} flex flex-col gap-6 md:grid md:grid-cols-[2fr_3fr] md:gap-8`}
+            className={`${TILE} flex flex-col gap-6 md:grid md:grid-cols-[2fr_3fr] md:gap-10`}
           >
             <div className="flex flex-col gap-4">
               <div className="flex flex-col gap-3">
@@ -25,7 +25,7 @@ export function ProjectsGrid({ projects }: ProjectsGridProps) {
                 </h3>
                 <p className="text-muted">{project.summary}</p>
               </div>
-              <ul aria-label="Tools" className="flex flex-wrap gap-2">
+              <ul aria-label="Tools" className={CHIP_ROW}>
                 {project.stack.map((tool, i) => (
                   <li key={i} className={isFeatured ? HIGHLIGHT_CHIP : CHIP}>
                     {tool}
@@ -55,7 +55,7 @@ export function ProjectsGrid({ projects }: ProjectsGridProps) {
               )}
             </div>
 
-            <ul className="list-disc space-y-1.5 pl-5 text-muted marker:text-line">
+            <ul className="list-disc space-y-2.5 pl-5 text-muted marker:text-line">
               {project.details.map((detail, i) => (
                 <li key={i}>{detail}</li>
               ))}
