@@ -854,6 +854,38 @@ test.describe("Opening intro", () => {
     await expect(html).toHaveAttribute("data-intro", "done");
   });
 
+  test("never shows the result table while the query types", async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      const seen: number[] = [];
+      Object.assign(window, { tableSeen: seen });
+      const tick = () => {
+        const html = document.documentElement;
+        const terminal = document.querySelector("[data-terminal]");
+        const table = document.querySelector("[data-result]");
+        if (terminal && table && html.dataset.intro === "typing") {
+          const shown =
+            Number(getComputedStyle(terminal).opacity) *
+            Number(getComputedStyle(table).opacity);
+          seen.push(shown);
+        }
+        if (html.dataset.intro !== "result") requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+    await page.goto("/");
+    await expect(page.locator("html")).toHaveAttribute("data-intro", "result", {
+      timeout: 20_000,
+    });
+
+    const seen = await page.evaluate(
+      () => (window as unknown as { tableSeen: number[] }).tableSeen,
+    );
+    expect(seen.length).toBeGreaterThan(10);
+    expect(Math.max(...seen)).toBe(0);
+  });
+
   test("never shifts the layout while it plays", async ({ page }) => {
     test.slow();
     await page.goto("/");
