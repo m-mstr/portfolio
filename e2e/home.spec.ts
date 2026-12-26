@@ -90,6 +90,21 @@ test.describe("Home page", () => {
     await expect(link).toHaveAttribute("href", `mailto:${address}`);
   });
 
+  test("serves the resume the Resume link points to", async ({
+    page,
+    request,
+  }) => {
+    await page.goto("/");
+    const href = await page
+      .getByRole("banner")
+      .getByRole("link", { name: "Resume" })
+      .getAttribute("href");
+
+    const response = await request.get(href!);
+    expect(response.status()).toBe(200);
+    expect(response.headers()["content-type"]).toBe("application/pdf");
+  });
+
   test("plays the reveal once 15% of the screen shows the tile, in both scroll directions", async ({
     page,
   }) => {

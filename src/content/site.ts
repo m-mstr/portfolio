@@ -6,7 +6,7 @@ export const SITE = {
     github: "https://github.com/m-mstr",
     linkedin: "https://www.linkedin.com/in/mattmister",
     source: "https://github.com/m-mstr/portfolio",
-    // Served from public/. The file is added at deploy.
+    // Served from public/.
     resume: "/Matt-Mister-Resume.pdf",
   },
 } as const;
