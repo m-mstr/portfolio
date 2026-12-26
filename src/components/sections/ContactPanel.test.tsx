@@ -5,9 +5,17 @@ import { SITE } from "@/content/site";
 
 import { ContactPanel } from "./ContactPanel";
 
+const EMAIL = { user: "hello", domain: "example.com" };
+
 describe("ContactPanel", () => {
   test("shows its heading and message", () => {
-    render(<ContactPanel heading="Say hello" message="How to reach me." />);
+    render(
+      <ContactPanel
+        heading="Say hello"
+        message="How to reach me."
+        email={EMAIL}
+      />,
+    );
 
     expect(
       screen.getByRole("heading", { level: 3, name: "Say hello" }),
@@ -16,7 +24,13 @@ describe("ContactPanel", () => {
   });
 
   test("links to GitHub and LinkedIn", () => {
-    render(<ContactPanel heading="Say hello" message="How to reach me." />);
+    render(
+      <ContactPanel
+        heading="Say hello"
+        message="How to reach me."
+        email={EMAIL}
+      />,
+    );
 
     expect(
       screen.getByRole("link", { name: "GitHub" }).getAttribute("href"),
@@ -26,11 +40,16 @@ describe("ContactPanel", () => {
     ).toBe(SITE.links.linkedin);
   });
 
-  test("shows no email address (one gets chosen at deploy)", () => {
-    const { container } = render(
-      <ContactPanel heading="Say hello" message="How to reach me." />,
+  test("puts the email link first", () => {
+    render(
+      <ContactPanel
+        heading="Say hello"
+        message="How to reach me."
+        email={EMAIL}
+      />,
     );
 
-    expect(container.innerHTML).not.toMatch(/@|mailto:/);
+    const first = screen.getAllByRole("link")[0];
+    expect(first.getAttribute("href")).toBe("mailto:hello@example.com");
   });
 });
