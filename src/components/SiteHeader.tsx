@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { SECTIONS, SITE } from "@/content/site";
 
+import { GitHubIcon, LinkedInIcon } from "./BrandIcons";
 import { HeaderMenu } from "./HeaderMenu";
 import { MotionToggle } from "./MotionToggle";
 
@@ -21,7 +22,7 @@ export function SiteHeader() {
         <div className="flex items-center gap-6">
           <HeaderMenu>
             <nav aria-label="Main">
-              <ul className="flex gap-x-5 text-sm max-md:flex-col max-md:gap-y-4 max-md:text-base">
+              <ul className="flex gap-x-5 text-sm md:items-center max-md:flex-col max-md:gap-y-4 max-md:text-base">
                 {SECTIONS.map((section) => (
                   <li key={section.id}>
                     <Link href={`/#${section.id}`} className={LINK}>
@@ -29,14 +30,22 @@ export function SiteHeader() {
                     </Link>
                   </li>
                 ))}
-                <li>
-                  <a href={SITE.links.github} className={LINK}>
-                    GitHub
+                <li className="flex items-center gap-4">
+                  <a
+                    href={SITE.links.github}
+                    aria-label="GitHub"
+                    title="GitHub"
+                    className={`${LINK} inline-flex p-0.5`}
+                  >
+                    <GitHubIcon />
                   </a>
-                </li>
-                <li>
-                  <a href={SITE.links.linkedin} className={LINK}>
-                    LinkedIn
+                  <a
+                    href={SITE.links.linkedin}
+                    aria-label="LinkedIn"
+                    title="LinkedIn"
+                    className={`${LINK} inline-flex p-0.5`}
+                  >
+                    <LinkedInIcon />
                   </a>
                 </li>
               </ul>

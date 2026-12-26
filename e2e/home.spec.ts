@@ -1,6 +1,8 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 
+import { CONTACT } from "../src/content/contact";
+
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 const PLAYING = /^(typing|result|chart)$/;
@@ -72,6 +74,35 @@ test.describe("Home page", () => {
     expect(headingBox!.y).toBeGreaterThanOrEqual(
       headerBox!.y + headerBox!.height,
     );
+  });
+
+  test("keeps the email address out of the HTML but gives visitors a working link", async ({
+    page,
+    request,
+  }) => {
+    const address = `${CONTACT.email.user}@${CONTACT.email.domain}`;
+    const html = await (await request.get("/")).text();
+    expect(html).not.toContain(address);
+    expect(html).not.toContain("mailto:");
+
+    await page.goto("/");
+    const link = page.getByRole("link", { name: address });
+    await expect(link).toHaveAttribute("href", `mailto:${address}`);
+  });
+
+  test("serves the resume the Resume link points to", async ({
+    page,
+    request,
+  }) => {
+    await page.goto("/");
+    const href = await page
+      .getByRole("banner")
+      .getByRole("link", { name: "Resume" })
+      .getAttribute("href");
+
+    const response = await request.get(href!);
+    expect(response.status()).toBe(200);
+    expect(response.headers()["content-type"]).toBe("application/pdf");
   });
 
   test("plays the reveal once 15% of the screen shows the tile, in both scroll directions", async ({

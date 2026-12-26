@@ -20,7 +20,7 @@ const SECTION_CONTENT: Record<SectionId, ReactNode> = {
   projects: <ProjectsGrid projects={PROJECTS} />,
   experience: <ExperienceList jobs={EXPERIENCE} />,
   skills: <SkillsGrid groups={SKILL_GROUPS} />,
-  contact: <ContactPanel heading={CONTACT.heading} message={CONTACT.message} />,
+  contact: <ContactPanel {...CONTACT} />,
 };
 
 export default function Home() {

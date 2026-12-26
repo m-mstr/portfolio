@@ -1,5 +1,7 @@
 import { SITE } from "@/content/site";
 
+import { GitHubIcon, LinkedInIcon } from "./BrandIcons";
+
 const LINK = "rounded-sm transition-colors hover:text-accent";
 
 interface SiteFooterProps {
@@ -13,15 +15,25 @@ export function SiteFooter({ year }: SiteFooterProps) {
         <p>
           © {year} {SITE.name}
         </p>
-        <ul className="flex flex-wrap gap-x-5 gap-y-1">
+        <ul className="flex flex-wrap items-center gap-x-5 gap-y-1">
           <li>
-            <a href={SITE.links.github} className={LINK}>
-              GitHub
+            <a
+              href={SITE.links.github}
+              aria-label="GitHub"
+              title="GitHub"
+              className={`${LINK} inline-flex p-0.5`}
+            >
+              <GitHubIcon />
             </a>
           </li>
           <li>
-            <a href={SITE.links.linkedin} className={LINK}>
-              LinkedIn
+            <a
+              href={SITE.links.linkedin}
+              aria-label="LinkedIn"
+              title="LinkedIn"
+              className={`${LINK} inline-flex p-0.5`}
+            >
+              <LinkedInIcon />
             </a>
           </li>
           <li>
