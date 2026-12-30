@@ -30,7 +30,7 @@ const jetbrainsMono = localFont({
 });
 
 const TITLE = `${SITE.name}: Data Insights and Reporting Specialist`;
-const DESCRIPTION = `${SITE.tagline} Based in Maryland, US (remote).`;
+const DESCRIPTION = `${SITE.tagline} I automate reporting at work and build data pipelines on the side. Maryland, US (remote).`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),

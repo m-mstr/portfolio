@@ -9,6 +9,15 @@ test.describe("Search and sharing", () => {
     await expect(page).toHaveTitle(
       "Matt Mister: Data Insights and Reporting Specialist",
     );
+    for (const selector of [
+      'meta[name="description"]',
+      'meta[property="og:description"]',
+    ]) {
+      await expect(page.locator(selector)).toHaveAttribute(
+        "content",
+        "Data analyst building toward analytics and software engineering. I automate reporting at work and build data pipelines on the side. Maryland, US (remote).",
+      );
+    }
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
       "content",
       /opengraph-image/,
